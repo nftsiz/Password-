@@ -73,3 +73,9 @@ Paneliniz yalnızca adres çağırabiliyorsa (ya da cron-job.org gibi ücretsiz 
 - Bildirimler için site **HTTPS** olmalıdır.
 - Sunucunun bildirim anahtarı ilk kullanımda `data/vapid.php` içinde üretilir. Bu dosyayı silerseniz tüm cihazların bildirimleri yeniden açması gerekir; yedeklerken `data/` klasörünü bütün olarak yedekleyin.
 - Cihaz kayıtları `data/abonelikler.php`, ayarlar `data/bildirim-ayar.php`, gönderim geçmişi `data/bildirim-durum.php` içindedir. Kullanıcı silinince cihaz kayıtları da silinir; geçersizleşen cihazlar kendiliğinden temizlenir.
+
+## Windows sunucular (Plesk / IIS)
+- Bu sunucular `.htaccess` dosyasını okumaz; onun yerine `web.config` ve `data/web.config` dosyaları kullanılır. İkisini de yükleyin.
+- Windows'taki PHP'nin bildirim anahtarı üretebilmesi için gereken küçük ayar dosyası (`data/openssl.cnf`) uygulama tarafından kendiliğinden oluşturulur.
+- Yükledikten sonra site hata verirse `web.config` dosyasını silip haber verin. `data/web.config` sitenin çalışmasını etkilemez.
+- Zamanlayıcı için Plesk → **Zamanlanmış Görevler** → "URL getir" (Fetch a URL) seçip Bildirimler sekmesindeki gizli adresi saatte bir çalışacak şekilde girin.

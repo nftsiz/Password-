@@ -14,6 +14,20 @@ $B_AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos
 // Sunucu yalnizca bu adreslerdeki push servislerine istek atar (baska adreslere istek attirilamaz).
 $B_IZINLI = ['fcm.googleapis.com', 'push.services.mozilla.com', 'push.apple.com', 'notify.windows.com'];
 
+// Windows sunucularda (Plesk/IIS) PHP, openssl ayar dosyasini bulamazsa anahtar uretemez.
+// Bu yuzden kucuk bir ayar dosyasi data/ icine bir kez yazilir ve her anahtar islemine verilir. Linux'ta da zararsizdir.
+function ecAyar(): array {
+    global $KLASOR; $y = $KLASOR . '/openssl.cnf';
+    if (!is_file($y) || strpos((string)@file_get_contents($y), 'default_bits') === false) @file_put_contents($y, "[ req ]\ndefault_bits = 2048\ndistinguished_name = req_distinguished_name\n[ req_distinguished_name ]\n");
+    $a = ['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1', 'private_key_bits' => 2048];
+    if (is_file($y)) $a['config'] = $y;
+    return $a;
+}
+function ecUret() {
+    $k = openssl_pkey_new(ecAyar());
+    if (!$k) $k = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+    return $k;
+}
 function b64u(string $s): string { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
 function b64uCoz(string $s): string { return (string)base64_decode(strtr($s, '-_', '+/') . str_repeat('=', (4 - strlen($s) % 4) % 4)); }
 function simdi(): DateTimeImmutable { global $SAAT_DILIMI; return new DateTimeImmutable('now', new DateTimeZone($SAAT_DILIMI)); }
@@ -41,9 +55,9 @@ function vapid(): array {
     kilitle();
     $v = oku($B_VAPID);
     if ($v && !empty($v['pem'])) return $v;
-    $k = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
-    if (!$k) hata(500, 'Bildirim anahtarı üretilemedi (PHP openssl eklentisi gerekli).');
-    openssl_pkey_export($k, $pem);
+    $k = ecUret();
+    if (!$k) hata(500, 'Bildirim anahtarı üretilemedi (PHP openssl). Ayrıntı: ' . (string)openssl_error_string());
+    if (!openssl_pkey_export($k, $pem, null, ecAyar()) && !openssl_pkey_export($k, $pem)) hata(500, 'Bildirim anahtarı kaydedilemedi. Ayrıntı: ' . (string)openssl_error_string());
     $v = ['pem' => $pem, 'pub' => b64u(ecNokta($k)), 'anahtar' => bin2hex(random_bytes(16)), 't' => time()];
     yaz($B_VAPID, $v);
     return $v;
@@ -104,7 +118,8 @@ function pushHazirla(array $ab, array $icerik, int $ttl = 172800): ?array {
     $v = vapid();
     $uaPub = b64uCoz($ab['p256dh']); $auth = b64uCoz($ab['auth']);
     // 1) Gecici anahtar + ortak sir (ECDH)
-    $gk = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
+    $gk = ecUret();
+    if (!$gk) return null;
     $asPub = ecNokta($gk);
     $ortak = openssl_pkey_derive(ecPem($uaPub), $gk, 32);
     if ($ortak === false) return null;
