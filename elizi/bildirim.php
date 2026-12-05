@@ -5,6 +5,7 @@
 if (!defined('KASA')) { http_response_code(403); exit; }
 
 $SAAT_DILIMI = 'Europe/Istanbul';
+$SITE_ADRESI = 'https://siz.icu';               // Bildirim servislerine (ozellikle Apple) bildirilen site adresi
 $B_VAPID = $KLASOR . '/vapid.php';            // Sunucunun push anahtarlari (ilk kullanimda otomatik uretilir)
 $B_ABONE = $KLASOR . '/abonelikler.php';      // Hangi kullanicinin hangi cihazlari bildirim aliyor
 $B_AYAR  = $KLASOR . '/bildirim-ayar.php';    // Hatirlatma ayarlari (yonetici panelinden degisir)
@@ -99,6 +100,7 @@ function kullaniciAboneleriniSil(string $ad): void {
 
 // Bildirimi cihaza ozel olarak sifreler ve imzalar (RFC 8291 + RFC 8292). [basliklar, govde] dondurur.
 function pushHazirla(array $ab, array $icerik, int $ttl = 172800): ?array {
+    global $SITE_ADRESI;
     $v = vapid();
     $uaPub = b64uCoz($ab['p256dh']); $auth = b64uCoz($ab['auth']);
     // 1) Gecici anahtar + ortak sir (ECDH)
@@ -115,7 +117,7 @@ function pushHazirla(array $ab, array $icerik, int $ttl = 172800): ?array {
     $govde = $tuz . pack('N', 4096) . chr(65) . $asPub . $sifreli . $etiket;
     // 3) VAPID imzasi (JWT, ES256)
     $p = parse_url($ab['endpoint']);
-    $jwt = b64u('{"typ":"JWT","alg":"ES256"}') . '.' . b64u(json_encode(['aud' => 'https://' . $p['host'], 'exp' => time() + 43200, 'sub' => !empty($ab['site']) ? $ab['site'] : 'mailto:bildirim@example.com']));
+    $jwt = b64u('{"typ":"JWT","alg":"ES256"}') . '.' . b64u(json_encode(['aud' => 'https://' . $p['host'], 'exp' => time() + 43200, 'sub' => !empty($ab['site']) ? $ab['site'] : $SITE_ADRESI]));
     openssl_sign($jwt, $imza, $v['pem'], OPENSSL_ALGO_SHA256);
     $jwt .= '.' . b64u(derHam($imza));
     $basliklar = ['Authorization: vapid t=' . $jwt . ', k=' . $v['pub'], 'TTL: ' . $ttl, 'Urgency: normal',
