@@ -210,14 +210,17 @@ function hatirlatmaListesi(): array {
 function hatirlatmaCalistir(bool $zorla = false, string $kaynak = 'otomatik'): array {
     global $B_DURUM;
     $ayar = bAyar(); $su = simdi(); $saat = (int)$su->format('G');
-    $rapor = ['gonderilen' => 0, 'atlanan' => 0, 'cihazsiz' => 0, 'not' => ''];
+    $rapor = ['gonderilen' => 0, 'atlanan' => 0, 'cihazsiz' => 0, 'borclu' => 0, 'eslesmemis' => 0, 'basarisiz' => 0, 'not' => ''];
     if (!$zorla && !$ayar['acik']) { $rapor['not'] = 'Otomatik hatırlatma kapalı.'; return $rapor; }
     if (!$zorla && ($saat < (int)$ayar['saatBas'] || $saat >= (int)$ayar['saatSon'])) { $rapor['not'] = 'Gönderim saatleri dışında.'; return $rapor; }
     kilitle();
     $durum = oku($B_DURUM) ?: []; $durum['son'] = $durum['son'] ?? []; $durum['gunluk'] = $durum['gunluk'] ?? [];
     $durum['calisti'] = time(); $durum['kaynak'] = $kaynak;
     foreach (hatirlatmaListesi() as $ad => $x) {
-        if ($x['rol'] === 'admin' || !$x['uyeKayit'] || !$x['aylar']) continue;
+        // Bir uyeyle eslesmis her hesap (super kullanici da olsa) hatirlatma alir.
+        if (!$x['uyeKayit']) { $rapor['eslesmemis']++; continue; }
+        if (!$x['aylar']) continue;
+        $rapor['borclu']++;
         if (!$x['cihazlar']) { $rapor['cihazsiz']++; continue; }
         if (!$zorla && $x['son'] !== null && time() - (int)$x['son'] < (int)$ayar['aralik'] * 86400 - 7200) { $rapor['atlanan']++; continue; }
         $metin = strtr((string)$ayar['metin'], ['{ad}' => (string)$x['uyeKayit']['ad'], '{aylar}' => ayAdlari($x['aylar'], $su), '{sayi}' => (string)count($x['aylar'])]);
@@ -225,7 +228,7 @@ function hatirlatmaCalistir(bool $zorla = false, string $kaynak = 'otomatik'): a
         if ($n > 0) {
             $rapor['gonderilen']++; $durum['son'][$ad] = time();
             $durum['gunluk'][] = ['t' => time(), 'ad' => $ad, 'tur' => $zorla ? 'elle' : 'otomatik', 'cihaz' => $n, 'metin' => $metin];
-        }
+        } else $rapor['basarisiz']++;
     }
     $durum['gunluk'] = array_slice($durum['gunluk'], -50);
     yaz($B_DURUM, $durum);

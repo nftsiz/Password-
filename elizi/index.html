@@ -518,7 +518,12 @@ img,svg,video{max-width:100%;height:auto}
   $("bilTablo").addEventListener("click",function(e){var b=e.target.closest("button[data-btest]");if(!b)return;b.disabled=true;
     api("bildirim_test",{ad:b.dataset.btest}).then(function(j){bilNot("bilMsg",b.dataset.btest+": "+j.cihaz+" cihaza test bildirimi gönderildi.",1)}).catch(function(x){bilNot("bilMsg",x.message)}).then(function(){b.disabled=false;bildirimYukle()})});
   $("bilSimdi").addEventListener("click",function(){var b=this;b.disabled=true;bilNot("bilMsg","Gönderiliyor…",1);
-    api("bildirim_calistir").then(function(r){bilNot("bilMsg",r.gonderilen+" kişiye hatırlatma gönderildi."+(r.cihazsiz?" "+r.cihazsiz+" kişinin aidatı eksik ama bildirim açık cihazı yok.":""),1)}).catch(function(x){bilNot("bilMsg",x.message)}).then(function(){b.disabled=false;bildirimYukle()})});
+    api("bildirim_calistir").then(function(r){
+      var m=r.gonderilen+" kişiye hatırlatma gönderildi.";
+      if(r.cihazsiz)m+=" "+r.cihazsiz+" kişinin aidatı eksik ama bildirim açık cihazı yok.";
+      if(r.basarisiz)m+=" "+r.basarisiz+" kişinin cihazına ulaşılamadı (cihaz kaydı geçersiz olabilir; üye bildirimleri yeniden açmalı).";
+      if(!r.borclu)m="Ödenmemiş aidatı olan kimse yok, hatırlatma gönderilmedi."+(r.eslesmemis?" ("+r.eslesmemis+" hesap bir üyeyle eşleşmediği için kontrol edilmedi. Kullanıcılar sekmesinden Düzenle ile üye seçebilirsiniz.)":"");
+      bilNot("bilMsg",m,r.gonderilen>0||!r.borclu)}).catch(function(x){bilNot("bilMsg",x.message)}).then(function(){b.disabled=false;bildirimYukle()})});
   $("bilAyarForm").addEventListener("submit",function(e){e.preventDefault();
     api("bildirim_ayar",{acik:$("baAcik").checked,gun:+$("baGun").value,aralik:+$("baAralik").value,geri:+$("baGeri").value,saatBas:+$("baSaatBas").value,saatSon:+$("baSaatSon").value,baslik:$("baBaslik").value,metin:$("baMetin").value})
     .then(function(){bilNot("baMsg","Kaydedildi.",1);bildirimYukle()}).catch(function(x){bilNot("baMsg",x.message)})});
