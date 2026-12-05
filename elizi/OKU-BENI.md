@@ -7,7 +7,7 @@ Kayıtlar tamamen sizin hostinginizde, `data/` klasöründe tutulur. Dış bir h
 - HTTPS (SSL) açık bir alan adı veya alt alan adı
 
 ## Kurulum (5 adım)
-1. Bu klasörün içindekileri (`index.html`, `api.php`, `.htaccess`, `data/`) hostingde bir klasöre yükleyin (örn. `public_html/kasa`). Gizli dosyaların (`.htaccess`) yüklendiğinden emin olun.
+1. Bu klasörün içindekileri (`index.html`, `api.php`, `bildirim.php`, `sw.js`, `manifest.webmanifest`, ikon dosyaları, `.htaccess`, `data/`) hostingde bir klasöre yükleyin (örn. `public_html/kasa`). Gizli dosyaların (`.htaccess`) yüklendiğinden emin olun.
 2. `data` klasörünün izni 755 olsun. Kayıt hatası alırsanız 775 yapın.
 3. Siteyi hemen açın (örn. `https://siteniz.com/kasa/`). İlk açılışta **süper kullanıcı** oluşturma ekranı gelir. Kullanıcı adı ve en az 8 karakterlik şifre belirleyin. Bunu yüklemeden hemen sonra yapın, çünkü ilk oluşturan kişi süper kullanıcı olur.
 4. Kontrol: `https://siteniz.com/kasa/data/kullanicilar.php` adresini açın. Boş sayfa ya da "403 Forbidden" görmelisiniz. Kayıtların içeriğini görüyorsanız bana bildirin.
@@ -45,4 +45,37 @@ Claude'daki önceki sürümde **Yedek indir** düğmesine basıp dosyayı indiri
 - Şifreyi unutursanız `data/kullanicilar.php` dosyasını silin ve siteyi açın. Yeni bir süper kullanıcı oluşturma ekranı gelir, kayıtlara dokunulmaz.  Dosyayı silme yetkisi yalnızca hosting hesabınızdadır.
 
 ## Güncelleme
-Yeni sürümde `index.html` ve `api.php` dosyalarının üzerine yazın. `data/` klasörüne dokunmayın.
+Yeni sürümde `data/` dışındaki tüm dosyaları yükleyip üzerine yazın. `data/` klasörüne dokunmayın.
+
+## Bildirimler (ödeme hatırlatma)
+Üyelerin telefonuna, bilgisayarına ya da tabletine bildirim gönderilir. Ücretli bir servis gerekmez: her tarayıcının kendi bildirim servisi kullanılır (Google, Apple, Mozilla, Microsoft).
+
+**Üye ne yapar?** Giriş yapar, "Bildirimler" kartında **Bu cihazda bildirimleri aç** düğmesine basıp izin verir. Bir kez yeterli; çıkış yapsa da o cihaza bildirim gelmeye devam eder. Durdurmak için **Bu cihazda kapat** düğmesine basar. Aynı cihazda başka bir hesapla giriş yapılırsa bildirimler o hesaba geçer. Birden çok cihazda açabilir (en fazla 10).
+- **Android, Windows, Mac, Linux:** Chrome, Edge, Firefox, Samsung Internet veya Safari'de doğrudan çalışır.
+- **iPhone / iPad:** iOS 16.4 veya üzeri gerekir ve önce Safari'de **Paylaş → Ana Ekrana Ekle** yapılmalıdır. Sonra ana ekrandaki simgeden açıp giriş yapılır ve bildirimler açılır. (Apple bu kuralı koyuyor; sayfa üyeye bunu kendisi anlatır.)
+
+**Otomatik hatırlatma nasıl çalışır?** Süper kullanıcı **Bildirimler** sekmesinden ayarlar. Varsayılanlar:
+- Bu ayın aidatı ayın **5'ine** kadar ödenmezse, 6'sından itibaren ödenmedi sayılır.
+- Aynı kişiye **3 günde bir** hatırlatma gider, ödeme işaretlenince kendiliğinden durur.
+- Son **6 ay** kontrol edilir (üyenin katılış/ayrılış tarihleri dikkate alınır). Örnek mesaj: "Merhaba Ayşe Demir, Kasım ve Aralık aidatınız henüz ödenmemiş görünüyor."
+- Bildirimler yalnızca **10:00–21:00** arasında gönderilir.
+
+Ayrıca sekmede: kimin kaç cihazda bildirim açtığı ve borcu, kişiye **Test gönder**, **Ödemeyenlere şimdi hatırlat** (bekleme süresine bakmadan), **Herkese duyuru** ve son gönderimler listesi vardır.
+
+**Zamanlayıcı (önerilir):** Hosting panelinizde **Cron Jobs** bölümünde saatte bir çalışacak bir görev ekleyin. Komut Bildirimler sekmesinde yazar, şuna benzer:
+```
+php /home/kullanici/public_html/kasa/api.php hatirlat
+```
+Paneliniz yalnızca adres çağırabiliyorsa (ya da cron-job.org gibi ücretsiz bir servis kullanıyorsanız) sekmedeki gizli `api.php?a=hatirlat&anahtar=...` adresini kullanın. Zamanlayıcı kurmasanız da çalışır: biri siteyi açtığında son kontrolden 6 saat geçmişse hatırlatmalar arka planda gönderilir, ama site günlerce açılmazsa gecikir.
+
+**Teknik notlar**
+- PHP'de `openssl` ve (tercihen) `curl` eklentisi açık olmalı; hostinglerin neredeyse hepsinde açıktır.
+- Bildirimler için site **HTTPS** olmalıdır.
+- Sunucunun bildirim anahtarı ilk kullanımda `data/vapid.php` içinde üretilir. Bu dosyayı silerseniz tüm cihazların bildirimleri yeniden açması gerekir; yedeklerken `data/` klasörünü bütün olarak yedekleyin.
+- Cihaz kayıtları `data/abonelikler.php`, ayarlar `data/bildirim-ayar.php`, gönderim geçmişi `data/bildirim-durum.php` içindedir. Kullanıcı silinince cihaz kayıtları da silinir; geçersizleşen cihazlar kendiliğinden temizlenir.
+
+## Windows sunucular (Plesk / IIS)
+- Bu sunucular `.htaccess` dosyasını okumaz; onun yerine `web.config` ve `data/web.config` dosyaları kullanılır. İkisini de yükleyin.
+- Windows'taki PHP'nin bildirim anahtarı üretebilmesi için gereken küçük ayar dosyası (`data/openssl.cnf`) uygulama tarafından kendiliğinden oluşturulur.
+- Yükledikten sonra site hata verirse `web.config` dosyasını silip haber verin. `data/web.config` sitenin çalışmasını etkilemez.
+- Zamanlayıcı için Plesk → **Zamanlanmış Görevler** → "URL getir" (Fetch a URL) seçip Bildirimler sekmesindeki gizli adresi saatte bir çalışacak şekilde girin.

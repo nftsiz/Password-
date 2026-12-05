@@ -31,12 +31,14 @@ function yaz(string $yol, array $d): void {
 function kilitle(): void { global $KLASOR; static $f = null; if ($f !== null) return; $f = fopen($KLASOR.'/kilit.lock', 'c'); flock($f, LOCK_EX); }
 
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-session_save_path($KLASOR.'/oturum');
-ini_set('session.gc_maxlifetime', (string)($OTURUM_GUN * 86400));
-session_name('kasa');
-session_set_cookie_params(['lifetime' => $OTURUM_GUN * 86400, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
-session_start();
-if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
+if (PHP_SAPI !== 'cli') {
+    session_save_path($KLASOR.'/oturum');
+    ini_set('session.gc_maxlifetime', (string)($OTURUM_GUN * 86400));
+    session_name('kasa');
+    session_set_cookie_params(['lifetime' => $OTURUM_GUN * 86400, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
+    session_start();
+    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
+}
 
 $KUL  = $KLASOR . '/kullanicilar.php';
 $VERI = $KLASOR . '/veri.php';   // Tek ortak kayit dosyasi. Yalnizca super kullanici okuyup yazar; normal kullanici sadece 'benim' ucundan kendi satirini gorur.
@@ -76,12 +78,35 @@ function adTemizle($a): string {
 }
 function adminSayisi(array $k): int { return count(array_filter($k, function ($x) { return $x['rol'] === 'admin'; })); }
 
+define('KASA', true);
+require __DIR__ . '/bildirim.php';
+
+// Zamanlanmis gorev (cron) ile otomatik hatirlatma. Iki yoldan biri:
+//   Hosting panelindeki Cron Jobs:  php /tam/yol/api.php hatirlat
+//   Ya da adres cagiran bir cron:  https://siteniz.com/kasa/api.php?a=hatirlat&anahtar=...   (anahtar yonetici panelinde yazar)
+if (PHP_SAPI === 'cli') {
+    if (($argv[1] ?? '') !== 'hatirlat') { fwrite(STDERR, "Kullanim: php api.php hatirlat\n"); exit(1); }
+    echo json_encode(hatirlatmaCalistir(false, 'cron'), JSON_UNESCAPED_UNICODE), "\n"; exit(0);
+}
+if (($_GET['a'] ?? '') === 'hatirlat') {
+    if (!hash_equals(vapid()['anahtar'], (string)($_GET['anahtar'] ?? ''))) hata(403, 'Geçersiz anahtar.');
+    session_write_close(); ignore_user_abort(true); set_time_limit(300);
+    cevap(200, hatirlatmaCalistir(false, 'adres'));
+}
+
 $a = $_GET['a'] ?? '';
 $g = json_decode((string)file_get_contents('php://input'), true);
 if (!is_array($g)) $g = [];
 
 if ($a === 'durum') {
-    cevap(200, ['kurulu' => is_file($KUL), 'giris' => girisli(), 'kullanici' => $_SESSION['ad'] ?? null, 'rol' => $_SESSION['rol'] ?? null, 'csrf' => $_SESSION['csrf']]);
+    $yanit = ['kurulu' => is_file($KUL), 'giris' => girisli(), 'kullanici' => $_SESSION['ad'] ?? null, 'rol' => $_SESSION['rol'] ?? null, 'csrf' => $_SESSION['csrf']];
+    if (!hatirlatmaZamaniGeldi()) cevap(200, $yanit);
+    // Cron kurulmamissa yedek: yaniti hemen gonder, hatirlatmalari ardindan calistir (kullanici beklemez).
+    session_write_close(); ignore_user_abort(true); set_time_limit(300);
+    $j = json_encode($yanit, JSON_UNESCAPED_UNICODE);
+    header('Content-Length: ' . strlen($j)); header('Connection: close'); echo $j;
+    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request(); else { while (ob_get_level()) ob_end_flush(); flush(); }
+    hatirlatmaCalistir(false, 'ziyaret'); exit;
 }
 if (!hash_equals($_SESSION['csrf'], (string)($_SERVER['HTTP_X_CSRF'] ?? ''))) hata(403, 'Güvenlik doğrulaması başarısız. Sayfayı yenileyin.');
 
@@ -110,6 +135,7 @@ case 'giris':
     hata(401, 'Kullanıcı adı veya şifre hatalı.');
 
 case 'cikis':
+    if (!empty($_SESSION['ad']) && !empty($g['endpoint'])) aboneSil((string)$g['endpoint'], (string)$_SESSION['ad']);
     $_SESSION = []; session_destroy(); cevap(200, ['tamam' => true]);
 
 case 'yukle':
@@ -170,6 +196,8 @@ case 'benim':
     foreach ($oz as $y => $t) foreach ($t as $n => $d) $oz[$y][$n] = round($d, 2);
     cevap(200, [
         'uye' => $m === null ? null : ['ad' => (string)$m['ad'], 'bas' => $m['bas'] ?? null, 'ayr' => $m['ayr'] ?? null],
+        // Bildirimlerle ayni kurallara gore odenmemis aylar: giriste ust kisimda uyari olarak gosterilir.
+        'eksik' => (function () use ($m, $veri) { $su = simdi(); $l = $m === null ? [] : odenmemisAylar($veri, $m, bAyar(), $su); return ['sayi' => count($l), 'aylar' => ayAdlari($l, $su)]; })(),
         'odeme' => $od ?: new stdClass(), 'ozet' => $oz ?: new stdClass(), 'harcama' => $har, 'gelir' => $gel,
     ]);
 
@@ -202,7 +230,59 @@ case 'kullanici_sil':
     if (!isset($k[$ad])) hata(404, 'Kullanıcı bulunamadı.');
     if ($ad === $_SESSION['ad']) hata(400, 'Kendi hesabınızı silemezsiniz.');
     if ($k[$ad]['rol'] === 'admin' && adminSayisi($k) < 2) hata(400, 'Son süper kullanıcı silinemez.');
-    unset($k[$ad]); yaz($KUL, $k); cevap(200, ['tamam' => true]);
+    unset($k[$ad]); yaz($KUL, $k); kullaniciAboneleriniSil($ad); cevap(200, ['tamam' => true]);
+
+// ---- Bildirimler ----
+case 'abone_bilgi':
+    gerekli(); cevap(200, ['anahtar' => vapid()['pub']]);
+
+case 'abone_ol':
+    gerekli(); aboneEkle((string)$_SESSION['ad'], is_array($g['abonelik'] ?? null) ? $g['abonelik'] : [], (string)($g['cihaz'] ?? ''));
+    cevap(200, ['tamam' => true]);
+
+case 'abone_sil':
+    gerekli(); aboneSil((string)($g['endpoint'] ?? ''), (string)$_SESSION['ad']); cevap(200, ['tamam' => true]);
+
+case 'bildirim_durum':
+    yonetici(); $v = vapid(); $d = oku($B_DURUM) ?: []; $su = simdi(); $l = [];
+    foreach (hatirlatmaListesi() as $x) $l[] = ['ad' => $x['ad'], 'rol' => $x['rol'], 'uye' => $x['uye'], 'aylar' => ayAdlari($x['aylar'], $su), 'ay' => count($x['aylar']), 'cihazlar' => $x['cihazlar'], 'son' => $x['son']];
+    $yol = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
+    cevap(200, ['ayar' => bAyar(), 'liste' => $l, 'calisti' => $d['calisti'] ?? null, 'kaynak' => $d['kaynak'] ?? null,
+        'gunluk' => array_reverse(array_slice($d['gunluk'] ?? [], -20)), 'saat' => $su->format('d.m.Y H:i'),
+        'cronKomut' => 'php ' . __FILE__ . ' hatirlat',
+        'cronAdres' => ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'siteniz.com') . $yol . '/api.php?a=hatirlat&anahtar=' . $v['anahtar']]);
+
+case 'bildirim_ayar':
+    yonetici(); kilitle();
+    $sayi = function (string $n, int $min, int $max) use ($g): int { $v = (int)($g[$n] ?? 0); if ($v < $min || $v > $max) hata(400, "Geçersiz değer: $n ($min-$max arası olmalı)."); return $v; };
+    $y = ['acik' => !empty($g['acik']), 'gun' => $sayi('gun', 1, 28), 'aralik' => $sayi('aralik', 1, 30), 'geri' => $sayi('geri', 1, 24),
+        'saatBas' => $sayi('saatBas', 0, 23), 'saatSon' => $sayi('saatSon', 1, 24),
+        'baslik' => trim((string)($g['baslik'] ?? '')), 'metin' => trim((string)($g['metin'] ?? ''))];
+    if ($y['saatSon'] <= $y['saatBas']) hata(400, 'Bitiş saati başlangıç saatinden sonra olmalı.');
+    if ($y['baslik'] === '' || mb_strlen($y['baslik']) > 60) hata(400, 'Başlık 1-60 karakter olmalı.');
+    if ($y['metin'] === '' || mb_strlen($y['metin']) > 300) hata(400, 'Mesaj 1-300 karakter olmalı.');
+    yaz($B_AYAR, $y); cevap(200, ['tamam' => true]);
+
+case 'bildirim_test':
+    yonetici(); $ad = mb_strtolower(trim((string)($g['ad'] ?? '')));
+    if (!isset(kullanicilar()[$ad])) hata(404, 'Kullanıcı bulunamadı.');
+    $n = kullaniciyaGonder($ad, ['baslik' => 'Ortak Kasa', 'metin' => 'Test bildirimi: bildirimler bu cihazda çalışıyor.', 'etiket' => 'test']);
+    if ($n === 0) hata(400, 'Gönderilemedi. Kullanıcının bildirim açık bir cihazı yok ya da cihaz kaydı artık geçersiz.');
+    cevap(200, ['cihaz' => $n]);
+
+case 'bildirim_duyuru':
+    yonetici(); $bs = trim((string)($g['baslik'] ?? '')); $mt = trim((string)($g['metin'] ?? ''));
+    if ($bs === '' || mb_strlen($bs) > 60 || $mt === '' || mb_strlen($mt) > 300) hata(400, 'Başlık 1-60, mesaj 1-300 karakter olmalı.');
+    session_write_close(); ignore_user_abort(true); set_time_limit(300);
+    $kisi = 0; $cihaz = 0;
+    foreach (array_unique(array_column(abonelikler(), 'ad')) as $ad) { $n = kullaniciyaGonder((string)$ad, ['baslik' => $bs, 'metin' => $mt, 'etiket' => 'duyuru']); $cihaz += $n; if ($n) $kisi++; }
+    kilitle(); $d = oku($B_DURUM) ?: []; $d['gunluk'][] = ['t' => time(), 'ad' => $kisi . ' kişi', 'tur' => 'duyuru', 'cihaz' => $cihaz, 'metin' => $bs . ': ' . $mt];
+    $d['gunluk'] = array_slice($d['gunluk'], -50); yaz($B_DURUM, $d);
+    cevap(200, ['kisi' => $kisi, 'cihaz' => $cihaz]);
+
+case 'bildirim_calistir':
+    yonetici(); session_write_close(); ignore_user_abort(true); set_time_limit(300);
+    cevap(200, hatirlatmaCalistir(true, 'elle'));
 
 default:
     hata(404, 'Bilinmeyen işlem.');
