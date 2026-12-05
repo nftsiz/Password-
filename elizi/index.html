@@ -59,6 +59,8 @@ dialog form{flex-direction:column;margin-top:10px}
 dialog h2{margin-bottom:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .foot{color:var(--mute);font-size:.9rem;margin-top:8px}
+.uyari{background:var(--rosebg);color:var(--rose);border-radius:14px;padding:14px 18px;margin:12px 0 16px;font-weight:600}.uyari small{display:block;font-weight:400;opacity:.9;margin-top:2px}
+.davet{border:2px solid var(--plum)}.davet p{margin:4px 0 10px}
 .pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;user-select:all}
 .num2{width:72px}
 summary{cursor:pointer;color:var(--plum);font-weight:600;margin:6px 0}
@@ -194,6 +196,8 @@ img,svg,video{max-width:100%;height:auto}
 </main>
 <section id="benim" class="kilit" style="max-width:760px;margin:6vh auto" hidden aria-label="Aidatım">
   <div class="top"><div><h1 id="benimBaslik">Aidatım</h1><p class="sub" id="benimAlt"></p></div><button class="ghost" id="benimCikis" type="button">Çıkış</button></div>
+  <div class="uyari" id="bBorc" role="alert" hidden></div>
+  <div class="card davet" id="bDavet" hidden><strong>Ödeme hatırlatmalarını kaçırmayın</strong><p class="foot" id="bDavetMetin"></p><div class="row"><button class="go" id="bDavetBtn" type="button">Bildirimleri aç</button><button class="ghost" id="bDavetKapat" type="button">Şimdi değil</button></div></div>
   <div class="tabs" id="benimYil" role="tablist" aria-label="Yıllar"></div>
   <section class="hero" aria-label="Kasa özeti"><small id="bBakLabel">Kasada kalan</small><div class="big" id="bBakiye">0 ₺</div><div class="legend" id="bLegend"></div></section>
   <div class="card" id="bAidatKart"><h2>Aidatım</h2><div class="scroll"><table id="benimTablo" style="min-width:0"></table></div><p class="foot" id="benimToplam"></p></div>
@@ -422,7 +426,8 @@ img,svg,video{max-width:100%;height:auto}
   function benimYukle(){
     api("benim").then(function(j){
       $("kilit").hidden=true;$("uygulama").hidden=true;$("benim").hidden=false;
-      B.uye=j.uye;B.odeme=j.odeme||{};B.oz=j.ozet||{};B.har=j.harcama||[];B.gel=j.gelir||[];
+      B.uye=j.uye;var ek=j.eksik||{sayi:0};
+      $("bBorc").hidden=!ek.sayi;if(ek.sayi)$("bBorc").innerHTML=esc(ek.aylar)+" aidatınız ödenmemiş görünüyor."+(ek.sayi>1?" ("+ek.sayi+" ay)":"")+"<small>Ödeme yaptıysanız yöneticinin işaretlemesi biraz sürebilir.</small>";B.odeme=j.odeme||{};B.oz=j.ozet||{};B.har=j.harcama||[];B.gel=j.gelir||[];
       $("benimBaslik").textContent=j.uye?j.uye.ad:"Ortak Kasa";
       $("benimAlt").textContent=j.uye?"Aidat ödemeleriniz ve kasa durumu":"Hesabınız henüz bir üyeyle eşleştirilmemiş, aidat bilginiz görünmüyor. Lütfen yöneticiyle iletişime geçin.";
       benimCiz();
@@ -479,10 +484,17 @@ img,svg,video{max-width:100%;height:auto}
     ios:"iPhone/iPad'de bildirim almak için: Safari'de Paylaş düğmesine dokunun → \"Ana Ekrana Ekle\". Sonra ana ekrandaki Ortak Kasa simgesinden açıp giriş yapın ve buradan bildirimleri açın (iOS 16.4 veya üzeri gerekir).",
     yok:"Bu tarayıcı bildirimleri desteklemiyor. Chrome, Edge, Firefox ya da Safari'nin güncel sürümünü deneyin."};
   function pushCiz(){pushDurum().then(function(d){[["bBilMetin","bBilBtn"],["aBilMetin","aBilBtn"]].forEach(function(p){var b=$(p[1]);
-    $(p[0]).textContent=PUSHMETIN[d];b.hidden=!(d=="acik"||d=="kapali");b.className=d=="acik"?"ghost":"go";b.textContent=d=="acik"?"Bu cihazda kapat":"Bu cihazda bildirimleri aç";b.dataset.d=d})})}
-  ["bBilBtn","aBilBtn"].forEach(function(id){$(id).addEventListener("click",function(){var b=this;b.disabled=true;
+    $(p[0]).textContent=PUSHMETIN[d];b.hidden=!(d=="acik"||d=="kapali");b.className=d=="acik"?"ghost":"go";b.textContent=d=="acik"?"Bu cihazda kapat":"Bu cihazda bildirimleri aç";b.dataset.d=d});
+    // Bildirimi acik olmayan uyeye ustte belirgin davet ("Simdi degil" denirse bu oturumda bir daha gosterilmez)
+    var kapat=false;try{kapat=sessionStorage.getItem("davetKapat")=="1"}catch(x){}
+    $("bDavet").hidden=kapat||!(d=="kapali"||d=="ios");$("bDavetBtn").hidden=d!="kapali";$("bDavetBtn").dataset.d=d;
+    $("bDavetMetin").textContent=d=="ios"?PUSHMETIN.ios:"Aidatınız ödenmemişse telefonunuza ya da bilgisayarınıza hatırlatma gönderelim. Bir kez izin vermeniz yeterli.";
+  })}
+  $("bDavetKapat").addEventListener("click",function(){try{sessionStorage.setItem("davetKapat","1")}catch(x){}$("bDavet").hidden=true});
+  var BILMETIN={bBilBtn:"bBilMetin",aBilBtn:"aBilMetin",bDavetBtn:"bDavetMetin"};
+  Object.keys(BILMETIN).forEach(function(id){$(id).addEventListener("click",function(){var b=this;b.disabled=true;
     (b.dataset.d=="acik"?pushKapat():pushAc()).then(function(){b.disabled=false;pushCiz();if(id=="aBilBtn")bildirimYukle()})
-    .catch(function(x){b.disabled=false;$(id=="bBilBtn"?"bBilMetin":"aBilMetin").textContent=x.message||"Bildirim açılamadı."})})});
+    .catch(function(x){b.disabled=false;$(BILMETIN[id]).textContent=x.message||"Bildirim açılamadı."})})});
   // Cikista bu cihazin kaydi silinir: baska biri girene kadar bu cihaza bildirim gitmez.
   function cikisYap(){aboneligim().then(function(s){return api("cikis",s?{endpoint:s.endpoint}:{}).then(function(){if(s)return s.unsubscribe()})}).catch(function(){}).then(function(){location.reload()})}
 

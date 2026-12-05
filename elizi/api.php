@@ -196,6 +196,8 @@ case 'benim':
     foreach ($oz as $y => $t) foreach ($t as $n => $d) $oz[$y][$n] = round($d, 2);
     cevap(200, [
         'uye' => $m === null ? null : ['ad' => (string)$m['ad'], 'bas' => $m['bas'] ?? null, 'ayr' => $m['ayr'] ?? null],
+        // Bildirimlerle ayni kurallara gore odenmemis aylar: giriste ust kisimda uyari olarak gosterilir.
+        'eksik' => (function () use ($m, $veri) { $su = simdi(); $l = $m === null ? [] : odenmemisAylar($veri, $m, bAyar(), $su); return ['sayi' => count($l), 'aylar' => ayAdlari($l, $su)]; })(),
         'odeme' => $od ?: new stdClass(), 'ozet' => $oz ?: new stdClass(), 'harcama' => $har, 'gelir' => $gel,
     ]);
 
