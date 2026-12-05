@@ -462,6 +462,12 @@ img,svg,video{max-width:100%;height:auto}
     return Promise.resolve(Notification.requestPermission()).then(function(d){
       if(d!=="granted")throw new Error(d==="denied"?"Bildirim izni verilmedi. Tarayıcının site ayarlarından bu siteye izin verebilirsiniz.":"Bildirim izni verilmedi.");
       return abone();
+    }).catch(function(x){
+      // Tarayicinin kendi push servisine ulasilamadi (Brave'de varsayilan olarak kapali, ya da ag engelliyor).
+      if(/push service/i.test(x&&x.message||"")){
+        x=new Error(navigator.brave?"Brave tarayıcıda bildirim servisi kapalı. Bilgisayarda adres çubuğuna brave://settings/privacy yazın, \"Use Google services for push messaging\" seçeneğini açın, Brave'i kapatıp açın ve tekrar deneyin. Android'de Brave bildirim desteklemez; Chrome kullanın.":"Tarayıcının bildirim servisine ulaşılamadı. VPN veya reklam engelleyici açıksa kapatıp tekrar deneyin ya da başka bir tarayıcı (Chrome, Edge, Firefox) kullanın.");
+      }
+      throw x;
     });
   }
   function pushKapat(){return aboneligim().then(function(s){if(!s)return;return api("abone_sil",{endpoint:s.endpoint}).catch(function(){}).then(function(){return s.unsubscribe()})})}
