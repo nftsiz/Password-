@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ortak Kasa – Aidat ve Harcama Takibi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="ikon-192.png">
+<meta name="theme-color" content="#4a2160">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ortak Kasa">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
 <style>
 .okt{background:var(--tealbg);color:var(--teal)}.nok{background:var(--rosebg);color:var(--rose)}.okt,.nok{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.9rem}
@@ -52,6 +59,9 @@ dialog form{flex-direction:column;margin-top:10px}
 dialog h2{margin-bottom:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .foot{color:var(--mute);font-size:.9rem;margin-top:8px}
+.pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;user-select:all}
+.num2{width:72px}
+summary{cursor:pointer;color:var(--plum);font-weight:600;margin:6px 0}
 .oneri{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 4px}
 .chip{font:inherit;font-size:.95rem;padding:8px 14px;min-height:40px;border-radius:99px;border:1px dashed var(--teal);background:var(--tealbg);color:var(--teal);cursor:pointer;text-align:left}
 .chip b{font-weight:800}
@@ -112,6 +122,7 @@ img,svg,video{max-width:100%;height:auto}
     <button class="tab" role="tab" data-tab="harcama" aria-selected="false">Harcamalar</button>
     <button class="tab" role="tab" data-tab="gelir" aria-selected="false">Harici gelirler</button>
     <button class="tab" role="tab" id="kulTab" data-tab="kullanici" aria-selected="false" hidden>Kullanıcılar</button>
+    <button class="tab" role="tab" id="bilTab" data-tab="bildirim" aria-selected="false" hidden>Bildirimler</button>
   </div>
 
   <section class="card" id="p-aidat">
@@ -145,6 +156,40 @@ img,svg,video{max-width:100%;height:auto}
   <section class="card" id="p-kullanici" hidden><h2>Kullanıcılar</h2><p class="foot" style="margin-top:0">Her kullanıcı hesabını bir üyeyle eşleştirin. Normal kullanıcı yalnızca eşleştiği üyenin aidat ödemelerini görür; hiçbir şeyi değiştiremez ve başka kimsenin bilgisini göremez. Süper kullanıcı her şeyi görür ve değiştirir. Üyeyi önce Aidat sekmesinden ekleyin, sonra burada hesabını oluşturup üyeyi seçin. Var olan bir kullanıcı adını yazarsanız yetkisi güncellenir; şifre kutusu boşsa şifresi değişmez.
     <div class="scroll"><table id="kullaniciTablo"></table></div>
     <form id="kullaniciForm"><input class="grow" id="kuAd" placeholder="Kullanıcı adı" required aria-label="Kullanıcı adı"><select id="kuUye" aria-label="Eşleşen üye"></select><input id="kuSifre" type="password" autocomplete="new-password" placeholder="Şifre (en az 8)" aria-label="Şifre"><select id="kuRol" aria-label="Yetki"><option value="kullanici">Kullanıcı</option><option value="admin">Süper kullanıcı</option></select><button class="go" type="submit">Kaydet</button><span class="msg" id="kuMsg" role="alert"></span></form></section>
+
+  <section class="card" id="p-bildirim" hidden>
+    <h2>Bildirimler</h2>
+    <p class="foot" style="margin-top:0">Üyeler kendi telefonunda, bilgisayarında ya da tabletinde bildirimleri bir kez açar. Aidatı ödenmemişse ayarladığınız aralıkla o cihazlara otomatik hatırlatma gider. Çıkış yapılan cihaza bildirim gitmez.</p>
+    <div class="row"><span class="foot" id="aBilMetin" style="margin:0"></span><button class="go" id="aBilBtn" type="button" hidden></button></div>
+    <h2 style="margin-top:20px">Kim bildirim alıyor?</h2>
+    <div class="scroll"><table id="bilTablo"></table></div>
+    <div class="row" style="margin-top:12px"><button class="go" id="bilSimdi" type="button">Ödemeyenlere şimdi hatırlat</button><span class="msg" id="bilMsg" role="status"></span></div>
+    <h2 style="margin-top:22px">Otomatik hatırlatma</h2>
+    <form id="bilAyarForm">
+      <label class="lb"><input type="checkbox" id="baAcik"> Otomatik hatırlatma açık</label>
+      <label class="lb">Ayın <input class="num2" id="baGun" type="number" min="1" max="28" required>. gününe kadar ödenmezse</label>
+      <label class="lb"><input class="num2" id="baAralik" type="number" min="1" max="30" required> günde bir hatırlat</label>
+      <label class="lb">Son <input class="num2" id="baGeri" type="number" min="1" max="24" required> ayı kontrol et</label>
+      <label class="lb">Saat <input class="num2" id="baSaatBas" type="number" min="0" max="23" required> ile <input class="num2" id="baSaatSon" type="number" min="1" max="24" required> arası gönder</label>
+      <input class="grow" id="baBaslik" maxlength="60" required placeholder="Bildirim başlığı" aria-label="Bildirim başlığı">
+      <input class="grow" id="baMetin" maxlength="300" required placeholder="Mesaj" aria-label="Bildirim mesajı" style="flex-basis:100%">
+      <p class="foot" style="margin:0;flex-basis:100%">Mesajda <b>{ad}</b> üyenin adına, <b>{aylar}</b> ödenmemiş aylara (örn. "Kasım ve Aralık"), <b>{sayi}</b> ay sayısına dönüşür.</p>
+      <button class="go" type="submit">Ayarları kaydet</button><span class="msg" id="baMsg" role="status"></span>
+    </form>
+    <h2 style="margin-top:22px">Herkese duyuru</h2>
+    <form id="duyuruForm"><input class="grow" id="duBaslik" maxlength="60" required placeholder="Başlık" aria-label="Duyuru başlığı"><input class="grow" id="duMetin" maxlength="300" required placeholder="Mesaj" aria-label="Duyuru mesajı" style="flex-basis:100%"><button class="go" type="submit">Bildirimi açık herkese gönder</button><span class="msg" id="duMsg" role="status"></span></form>
+    <h2 style="margin-top:22px">Zamanlayıcı</h2>
+    <p class="foot" id="bilZaman" style="margin-top:0"></p>
+    <details><summary>Hosting panelinde zamanlayıcı (Cron Job) kurulumu – önerilir</summary>
+      <p class="foot">cPanel/Plesk → <b>Cron Jobs</b> (Zamanlanmış Görevler) → sıklık olarak "saatte bir" seçin ve komut kutusuna şunu yapıştırın. Saat aralığını ve kişi başı bekleme süresini sistem kendisi uygular, bu yüzden saatte bir çalışması sorun değildir:</p>
+      <div class="pre" id="cronKomut"></div>
+      <p class="foot">Panelinizde yalnızca adres çağırma varsa ya da cron-job.org gibi ücretsiz bir servis kullanacaksanız bu adresi saatte bir çağırtın. Bu adresi kimseyle paylaşmayın:</p>
+      <div class="pre" id="cronAdres"></div>
+      <p class="foot">Zamanlayıcı kurmasanız da çalışır: biri siteyi açtığında son kontrolün üzerinden 6 saat geçmişse hatırlatmalar arka planda gönderilir. Ancak site günlerce açılmazsa hatırlatmalar gecikir.</p>
+    </details>
+    <h2 style="margin-top:22px">Son gönderimler</h2>
+    <div class="scroll"><table id="bilGunluk"></table></div>
+  </section>
   <p class="foot">Veriler bu sitenin sunucusunda saklanır ve her gün yedeklenir. Normal kullanıcılar yalnızca kendi aidat durumlarını görür; tüm kayıtlar yalnızca süper kullanıcıdadır.</p>
 </main>
 <section id="benim" class="kilit" style="max-width:760px;margin:6vh auto" hidden aria-label="Aidatım">
@@ -152,6 +197,7 @@ img,svg,video{max-width:100%;height:auto}
   <div class="tabs" id="benimYil" role="tablist" aria-label="Yıllar"></div>
   <section class="hero" aria-label="Kasa özeti"><small id="bBakLabel">Kasada kalan</small><div class="big" id="bBakiye">0 ₺</div><div class="legend" id="bLegend"></div></section>
   <div class="card" id="bAidatKart"><h2>Aidatım</h2><div class="scroll"><table id="benimTablo" style="min-width:0"></table></div><p class="foot" id="benimToplam"></p></div>
+  <div class="card" id="bBilKart"><h2>Bildirimler</h2><p class="foot" id="bBilMetin" style="margin-top:0"></p><button class="go" id="bBilBtn" type="button" hidden></button></div>
   <div class="card"><h2>Harcamalar</h2><div class="scroll"><table id="bHarTablo"></table></div></div>
   <div class="card"><h2>Harici gelirler</h2><div class="scroll"><table id="bGelTablo"></table></div></div>
   <p class="foot">Bu sayfa yalnızca görüntüleme içindir.</p>
@@ -274,7 +320,7 @@ img,svg,video{max-width:100%;height:auto}
   function uyeSifirla(){edit.uye=null;$("uyeMsg").textContent="";$("uyeForm").reset();$("uyeBtn").textContent="Üye ekle";$("uyeIptal").hidden=true}
   document.addEventListener("click",function(e){
     var b=e.target.closest("button");if(!b)return;var d=b.dataset;if(!yazabilir&&!d.tab&&!d.yil)return;
-    if(d.tab){document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected",t===b)});if(d.tab=="kullanici")kullaniciYukle();["aidat","harcama","gelir","kullanici"].forEach(function(n){$("p-"+n).hidden=n!==d.tab})}
+    if(d.tab){document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected",t===b)});if(d.tab=="kullanici")kullaniciYukle();if(d.tab=="bildirim")bildirimYukle();["aidat","harcama","gelir","kullanici","bildirim"].forEach(function(n){$("p-"+n).hidden=n!==d.tab})}
     else if(d.u){odemeAc(d.u,d.a)}
     else if(d.uedit){var m=uye(d.uedit);edit.uye=m.id;$("uyeAd").value=m.ad;$("uyeKat").value=m.kat||(m.bas?m.bas+"-01":"");$("uyeAyr").value=m.ayr||"";$("uyeBtn").textContent="Kaydet";$("uyeIptal").hidden=false;$("uyeAd").focus()}
     else if(d.del){var id=+d.del;if(onay(b)){S.uyeler=S.uyeler.filter(function(m){return m.id!==id});Object.keys(S.odeme).forEach(function(k){if(k.indexOf(id+"|")===0)delete S.odeme[k]});uyeSifirla();kaydet();ciz()}}
@@ -383,12 +429,89 @@ img,svg,video{max-width:100%;height:auto}
     }).catch(function(x){$("kilit").hidden=false;$("benim").hidden=true;bilgi("Veriler alınamadı",x.message)});
   }
   $("benimYil").addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.dataset.by){B.yil=+b.dataset.by;benimCiz()}});
-  $("benimCikis").addEventListener("click",function(){api("cikis").then(function(){location.reload()}).catch(function(){location.reload()})});
+  $("benimCikis").addEventListener("click",cikisYap);
+
+  // ---- Bildirimler (Web Push) ----
+  // Uye bir kez izin verir; cihaz sunucuya kaydedilir. Sayfa kapali olsa da bildirim sw.js tarafindan gosterilir.
+  var PUSH={destek:"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window,
+    ios:/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),
+    ekran:(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,anahtar:null};
+  function u8(b){var s=atob(b.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((b.length+3)%4)),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+  function b64u(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+  function cihazAdi(){var u=navigator.userAgent,c=/iPhone|iPod/.test(u)?"iPhone":PUSH.ios?"iPad":/Android/.test(u)?(/Mobile/.test(u)?"Android telefon":"Android tablet"):/Windows/.test(u)?"Windows bilgisayar":/Mac/.test(u)?"Mac":/CrOS/.test(u)?"Chromebook":/Linux/.test(u)?"Linux bilgisayar":"Cihaz",
+    t=/Edg\//.test(u)?"Edge":/OPR\//.test(u)?"Opera":/SamsungBrowser/.test(u)?"Samsung":/Firefox|FxiOS/.test(u)?"Firefox":/Chrome|CriOS/.test(u)?"Chrome":/Safari/.test(u)?"Safari":"";return c+(t?" · "+t:"")}
+  function swHazir(){return navigator.serviceWorker.register("sw.js").then(function(){return navigator.serviceWorker.ready})}
+  function aboneligim(){if(!PUSH.destek)return Promise.resolve(null);return navigator.serviceWorker.getRegistration().then(function(r){return r?r.pushManager.getSubscription():null}).catch(function(){return null})}
+  function pushDurum(){
+    if(!PUSH.destek)return Promise.resolve(PUSH.ios&&!PUSH.ekran?"ios":"yok");
+    if(Notification.permission==="denied")return Promise.resolve("engelli");
+    return aboneligim().then(function(s){return s&&Notification.permission==="granted"?"acik":"kapali"});
+  }
+  function anahtarAl(){return PUSH.anahtar?Promise.resolve(PUSH.anahtar):api("abone_bilgi").then(function(j){PUSH.anahtar=j.anahtar;return j.anahtar})}
+  function abone(){
+    return Promise.all([anahtarAl(),swHazir()]).then(function(x){var k=x[0],r=x[1];
+      return r.pushManager.getSubscription().then(function(s){
+        // Sunucu anahtari degismisse eski abonelik ise yaramaz: yenile.
+        if(s&&s.options&&s.options.applicationServerKey&&b64u(s.options.applicationServerKey)!==k)return s.unsubscribe().then(function(){return null});
+        return s;
+      }).then(function(s){return s||r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(k)})});
+    }).then(function(s){return api("abone_ol",{abonelik:s.toJSON(),cihaz:cihazAdi()})});
+  }
+  function pushAc(){
+    // iPhone/iPad'de izin penceresi yalnizca dokunma aninda acilabilir: ilk is izni iste.
+    return Promise.resolve(Notification.requestPermission()).then(function(d){
+      if(d!=="granted")throw new Error(d==="denied"?"Bildirim izni verilmedi. Tarayıcının site ayarlarından bu siteye izin verebilirsiniz.":"Bildirim izni verilmedi.");
+      return abone();
+    });
+  }
+  function pushKapat(){return aboneligim().then(function(s){if(!s)return;return api("abone_sil",{endpoint:s.endpoint}).catch(function(){}).then(function(){return s.unsubscribe()})})}
+  // Giriste: izin daha once verildiyse bu cihazi yeniden sormadan kaydet/guncelle.
+  function pushEsitle(){if(PUSH.destek&&Notification.permission==="granted")abone().catch(function(){}).then(pushCiz);else pushCiz()}
+  var PUSHMETIN={acik:"Bu cihaz bildirim alıyor. Aidatınız ödenmemişse buraya hatırlatma gelir.",
+    kapali:"Aidatınız ödenmemişse bu cihaza hatırlatma gönderebiliriz. Bir kez açmanız yeterli; çıkış yapana kadar geçerli olur.",
+    engelli:"Bildirimler bu tarayıcıda engellenmiş. Tarayıcının site ayarlarından bu siteye bildirim izni verip sayfayı yenileyin.",
+    ios:"iPhone/iPad'de bildirim almak için: Safari'de Paylaş düğmesine dokunun → \"Ana Ekrana Ekle\". Sonra ana ekrandaki Ortak Kasa simgesinden açıp giriş yapın ve buradan bildirimleri açın (iOS 16.4 veya üzeri gerekir).",
+    yok:"Bu tarayıcı bildirimleri desteklemiyor. Chrome, Edge, Firefox ya da Safari'nin güncel sürümünü deneyin."};
+  function pushCiz(){pushDurum().then(function(d){[["bBilMetin","bBilBtn"],["aBilMetin","aBilBtn"]].forEach(function(p){var b=$(p[1]);
+    $(p[0]).textContent=PUSHMETIN[d];b.hidden=!(d=="acik"||d=="kapali");b.className=d=="acik"?"ghost":"go";b.textContent=d=="acik"?"Bu cihazda kapat":"Bu cihazda bildirimleri aç";b.dataset.d=d})})}
+  ["bBilBtn","aBilBtn"].forEach(function(id){$(id).addEventListener("click",function(){var b=this;b.disabled=true;
+    (b.dataset.d=="acik"?pushKapat():pushAc()).then(function(){b.disabled=false;pushCiz();if(id=="aBilBtn")bildirimYukle()})
+    .catch(function(x){b.disabled=false;$(id=="bBilBtn"?"bBilMetin":"aBilMetin").textContent=x.message||"Bildirim açılamadı."})})});
+  // Cikista bu cihazin kaydi silinir: baska biri girene kadar bu cihaza bildirim gitmez.
+  function cikisYap(){aboneligim().then(function(s){return api("cikis",s?{endpoint:s.endpoint}:{}).then(function(){if(s)return s.unsubscribe()})}).catch(function(){}).then(function(){location.reload()})}
+
+  // Yonetici: Bildirimler sekmesi
+  function saatYaz(t){return t?new Date(t*1000).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"–"}
+  function bilNot(id,m,ok){var e=$(id);e.textContent=m;e.style.color=ok?"var(--teal)":""}
+  var KAYNAK={cron:"zamanlayıcı",adres:"zamanlayıcı adresi",ziyaret:"site ziyareti",elle:"elle"},TUR={otomatik:"Otomatik",elle:"Elle",duyuru:"Duyuru"};
+  function bildirimYukle(){api("bildirim_durum").then(function(j){
+    var h='<thead><tr><th>Kullanıcı</th><th>Üye</th><th>Bildirim açık cihazlar</th><th>Ödenmemiş</th><th>Son hatırlatma</th><th></th></tr></thead><tbody>';
+    if(!j.liste.length)h+='<tr><td colspan="6" class="empty">Henüz kullanıcı yok.</td></tr>';
+    j.liste.forEach(function(x){h+='<tr><td>'+esc(x.ad)+(x.rol=="admin"?' <span class="tag">süper</span>':'')+'</td><td>'+(x.uye?esc(x.uye):'<span class="off">–</span>')+'</td><td>'+(x.cihazlar.length?esc(x.cihazlar.join(", ")):'<span class="off">Yok</span>')+'</td><td>'+(x.ay?'<span class="nok">'+esc(x.aylar)+'</span>':x.uye?'<span class="okt">Yok</span>':'<span class="off">–</span>')+'</td><td>'+saatYaz(x.son)+'</td><td>'+(x.cihazlar.length?'<button class="edit" type="button" data-btest="'+esc(x.ad)+'">Test gönder</button>':'')+'</td></tr>'});
+    $("bilTablo").innerHTML=h+'</tbody>';
+    var a=j.ayar;$("baAcik").checked=!!a.acik;$("baGun").value=a.gun;$("baAralik").value=a.aralik;$("baGeri").value=a.geri;$("baSaatBas").value=a.saatBas;$("baSaatSon").value=a.saatSon;$("baBaslik").value=a.baslik;$("baMetin").value=a.metin;
+    $("cronKomut").textContent=j.cronKomut;$("cronAdres").textContent=j.cronAdres;
+    $("bilZaman").textContent="Sunucu saati: "+j.saat+". Son kontrol: "+(j.calisti?saatYaz(j.calisti)+" ("+(KAYNAK[j.kaynak]||j.kaynak)+")":"henüz yapılmadı")+".";
+    var g='<thead><tr><th>Zaman</th><th>Kime</th><th>Tür</th><th class="num">Cihaz</th><th>Mesaj</th></tr></thead><tbody>';
+    if(!j.gunluk.length)g+='<tr><td colspan="5" class="empty">Henüz bildirim gönderilmedi.</td></tr>';
+    j.gunluk.forEach(function(x){g+='<tr><td>'+saatYaz(x.t)+'</td><td>'+esc(x.ad)+'</td><td>'+(TUR[x.tur]||esc(x.tur))+'</td><td class="num">'+x.cihaz+'</td><td>'+esc(x.metin)+'</td></tr>'});
+    $("bilGunluk").innerHTML=g+'</tbody>';
+  }).catch(function(x){bilNot("bilMsg",x.message)})}
+  $("bilTablo").addEventListener("click",function(e){var b=e.target.closest("button[data-btest]");if(!b)return;b.disabled=true;
+    api("bildirim_test",{ad:b.dataset.btest}).then(function(j){bilNot("bilMsg",b.dataset.btest+": "+j.cihaz+" cihaza test bildirimi gönderildi.",1)}).catch(function(x){bilNot("bilMsg",x.message)}).then(function(){b.disabled=false;bildirimYukle()})});
+  $("bilSimdi").addEventListener("click",function(){var b=this;b.disabled=true;bilNot("bilMsg","Gönderiliyor…",1);
+    api("bildirim_calistir").then(function(r){bilNot("bilMsg",r.gonderilen+" kişiye hatırlatma gönderildi."+(r.cihazsiz?" "+r.cihazsiz+" kişinin aidatı eksik ama bildirim açık cihazı yok.":""),1)}).catch(function(x){bilNot("bilMsg",x.message)}).then(function(){b.disabled=false;bildirimYukle()})});
+  $("bilAyarForm").addEventListener("submit",function(e){e.preventDefault();
+    api("bildirim_ayar",{acik:$("baAcik").checked,gun:+$("baGun").value,aralik:+$("baAralik").value,geri:+$("baGeri").value,saatBas:+$("baSaatBas").value,saatSon:+$("baSaatSon").value,baslik:$("baBaslik").value,metin:$("baMetin").value})
+    .then(function(){bilNot("baMsg","Kaydedildi.",1);bildirimYukle()}).catch(function(x){bilNot("baMsg",x.message)})});
+  $("duyuruForm").addEventListener("submit",function(e){e.preventDefault();var f=e.target;bilNot("duMsg","Gönderiliyor…",1);
+    api("bildirim_duyuru",{baslik:$("duBaslik").value,metin:$("duMetin").value}).then(function(r){bilNot("duMsg",r.kisi+" kişiye ("+r.cihaz+" cihaz) gönderildi.",1);f.reset();bildirimYukle()}).catch(function(x){bilNot("duMsg",x.message)})});
   function basla(j){
     ME=j.kullanici;
+    pushEsitle();
     if(j.rol!="admin"){yazabilir=false;benimYukle();document.addEventListener("visibilitychange",function(){if(!document.hidden)benimYukle()});return}
     yazabilir=true;
-    $("rolEtiket").textContent=j.kullanici+" – süper kullanıcı";$("kulTab").hidden=false;
+    $("rolEtiket").textContent=j.kullanici+" – süper kullanıcı";$("kulTab").hidden=false;$("bilTab").hidden=false;
     api("yukle",{rev:-1}).then(function(r){uygula(r);ac();kullaniciYukle();setInterval(esitle,30000);document.addEventListener("visibilitychange",function(){if(!document.hidden)esitle()});window.addEventListener("beforeunload",function(e){if(kirli){e.preventDefault();e.returnValue=""}})}).catch(function(x){$("kilit").hidden=false;$("uygulama").hidden=true;bilgi("Veriler alınamadı",x.message)});
   }
   function kullaniciYukle(){api("kullanicilar").then(function(j){
@@ -407,7 +530,7 @@ img,svg,video{max-width:100%;height:auto}
     if(kurulumMu){if(pw.length<8){m.textContent="Şifre en az 8 karakter olmalı.";return}if(pw!==$("kSifre2").value){m.textContent="Şifreler aynı değil.";return}}
     api(kurulumMu?"kurulum":"giris",{ad:ad,sifre:pw}).then(function(j){CSRF=j.csrf||CSRF;$("kSifre").value="";$("kSifre2").value="";basla(j)}).catch(function(x){m.textContent=x.message});
   });
-  $("cikis").addEventListener("click",function(){api("cikis").then(function(){location.reload()}).catch(function(){location.reload()})});
+  $("cikis").addEventListener("click",cikisYap);
   $("yedek").addEventListener("click",function(){var bl=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="kasa-yedek-"+BUGUN+".json";document.body.appendChild(a);a.click();a.remove()});
   $("geri").addEventListener("change",function(e){var f=e.target.files[0];e.target.value="";if(!f)return;
     f.text().then(function(t){var d=JSON.parse(t);if(!d||!Array.isArray(d.uyeler)||!d.odeme)throw 0;bekleyen=d;$("geriMetin").textContent="Yedekte "+d.uyeler.length+" üye, "+(d.harcama||[]).length+" harcama ve "+(d.gelir||[]).length+" harici gelir kaydı var. Geri yüklerseniz şu anki tüm kayıtlar bu yedekle değişir.";$("geriOnay").hidden=false}).catch(function(){$("geriMetin").textContent="Bu dosya geçerli bir kasa yedeği değil.";$("geriOnay").hidden=false;bekleyen=null})});
