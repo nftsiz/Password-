@@ -50,7 +50,7 @@ Yeni sürümde `data/` dışındaki tüm dosyaları yükleyip üzerine yazın. `
 ## Bildirimler (ödeme hatırlatma)
 Üyelerin telefonuna, bilgisayarına ya da tabletine bildirim gönderilir. Ücretli bir servis gerekmez: her tarayıcının kendi bildirim servisi kullanılır (Google, Apple, Mozilla, Microsoft).
 
-**Üye ne yapar?** Giriş yapar, "Bildirimler" kartında **Bu cihazda bildirimleri aç** düğmesine basıp izin verir. Bir kez yeterli; çıkış yapana kadar o cihaza bildirim gelir. Birden çok cihazda açabilir (en fazla 10). Çıkış yapılan cihaza bildirim gitmez.
+**Üye ne yapar?** Giriş yapar, "Bildirimler" kartında **Bu cihazda bildirimleri aç** düğmesine basıp izin verir. Bir kez yeterli; çıkış yapsa da o cihaza bildirim gelmeye devam eder. Durdurmak için **Bu cihazda kapat** düğmesine basar. Aynı cihazda başka bir hesapla giriş yapılırsa bildirimler o hesaba geçer. Birden çok cihazda açabilir (en fazla 10).
 - **Android, Windows, Mac, Linux:** Chrome, Edge, Firefox, Samsung Internet veya Safari'de doğrudan çalışır.
 - **iPhone / iPad:** iOS 16.4 veya üzeri gerekir ve önce Safari'de **Paylaş → Ana Ekrana Ekle** yapılmalıdır. Sonra ana ekrandaki simgeden açıp giriş yapılır ve bildirimler açılır. (Apple bu kuralı koyuyor; sayfa üyeye bunu kendisi anlatır.)
 

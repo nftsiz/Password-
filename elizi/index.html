@@ -161,7 +161,7 @@ img,svg,video{max-width:100%;height:auto}
 
   <section class="card" id="p-bildirim" hidden>
     <h2>Bildirimler</h2>
-    <p class="foot" style="margin-top:0">Üyeler kendi telefonunda, bilgisayarında ya da tabletinde bildirimleri bir kez açar. Aidatı ödenmemişse ayarladığınız aralıkla o cihazlara otomatik hatırlatma gider. Çıkış yapılan cihaza bildirim gitmez.</p>
+    <p class="foot" style="margin-top:0">Üyeler kendi telefonunda, bilgisayarında ya da tabletinde bildirimleri bir kez açar. Aidatı ödenmemişse ayarladığınız aralıkla o cihazlara otomatik hatırlatma gider. Üye çıkış yapsa da bildirimler gelmeye devam eder; durdurmak için üye kendi ekranında "Bu cihazda kapat"a basar. Aynı cihazda başka bir hesapla giriş yapılırsa bildirimler o hesaba geçer.</p>
     <div class="row"><span class="foot" id="aBilMetin" style="margin:0"></span><button class="go" id="aBilBtn" type="button" hidden></button></div>
     <h2 style="margin-top:20px">Kim bildirim alıyor?</h2>
     <div class="scroll"><table id="bilTablo"></table></div>
@@ -479,7 +479,7 @@ img,svg,video{max-width:100%;height:auto}
   // Giriste: izin daha once verildiyse bu cihazi yeniden sormadan kaydet/guncelle.
   function pushEsitle(){if(PUSH.destek&&Notification.permission==="granted")abone().catch(function(){}).then(pushCiz);else pushCiz()}
   var PUSHMETIN={acik:"Bu cihaz bildirim alıyor. Aidatınız ödenmemişse buraya hatırlatma gelir.",
-    kapali:"Aidatınız ödenmemişse bu cihaza hatırlatma gönderebiliriz. Bir kez açmanız yeterli; çıkış yapana kadar geçerli olur.",
+    kapali:"Aidatınız ödenmemişse bu cihaza hatırlatma gönderebiliriz. Bir kez açmanız yeterli; çıkış yapsanız da hatırlatmalar gelmeye devam eder.",
     engelli:"Bildirimler bu tarayıcıda engellenmiş. Tarayıcının site ayarlarından bu siteye bildirim izni verip sayfayı yenileyin.",
     ios:"iPhone/iPad'de bildirim almak için: Safari'de Paylaş düğmesine dokunun → \"Ana Ekrana Ekle\". Sonra ana ekrandaki Ortak Kasa simgesinden açıp giriş yapın ve buradan bildirimleri açın (iOS 16.4 veya üzeri gerekir).",
     yok:"Bu tarayıcı bildirimleri desteklemiyor. Chrome, Edge, Firefox ya da Safari'nin güncel sürümünü deneyin."};
@@ -495,8 +495,8 @@ img,svg,video{max-width:100%;height:auto}
   Object.keys(BILMETIN).forEach(function(id){$(id).addEventListener("click",function(){var b=this;b.disabled=true;
     (b.dataset.d=="acik"?pushKapat():pushAc()).then(function(){b.disabled=false;pushCiz();if(id=="aBilBtn")bildirimYukle()})
     .catch(function(x){b.disabled=false;$(BILMETIN[id]).textContent=x.message||"Bildirim açılamadı."})})});
-  // Cikista bu cihazin kaydi silinir: baska biri girene kadar bu cihaza bildirim gitmez.
-  function cikisYap(){aboneligim().then(function(s){return api("cikis",s?{endpoint:s.endpoint}:{}).then(function(){if(s)return s.unsubscribe()})}).catch(function(){}).then(function(){location.reload()})}
+  // Cikis bildirimleri durdurmaz: uye "Bu cihazda kapat" diyene ya da ayni cihazda baska hesapla girilene kadar hatirlatmalar gelir.
+  function cikisYap(){api("cikis").catch(function(){}).then(function(){location.reload()})}
 
   // Yonetici: Bildirimler sekmesi
   function saatYaz(t){return t?new Date(t*1000).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"–"}
