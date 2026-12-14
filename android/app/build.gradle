@@ -1,0 +1,37 @@
+// Ortak Kasa Android uygulamasi: siteyi Chrome motoruyla tam ekran acan Trusted Web Activity (TWA).
+// Bildirimler sitedeki Web Push ile gelir; uygulama bunlari kendi adiyla gosterir.
+plugins { id 'com.android.application' }
+
+def SITE = 'elizi.siz.icu'
+
+android {
+    namespace 'icu.siz.elizi'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'icu.siz.elizi'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+        manifestPlaceholders = [siteHost: SITE, siteUrl: "https://${SITE}/"]
+        resValue 'string', 'app_name', 'Ortak Kasa'
+        // Uygulama ile site arasindaki dogrulama (sitedeki .well-known/assetlinks.json ile eslesir)
+        resValue 'string', 'asset_statements', "[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://${SITE}\"}}]"
+    }
+    signingConfigs {
+        release {
+            // Imza anahtari depoda tutulmaz: keystore.properties dosyasindan okunur.
+            def p = new Properties(); def f = rootProject.file('keystore.properties')
+            if (f.exists()) { f.withInputStream { p.load(it) }
+                storeFile rootProject.file(p['storeFile']); storePassword p['storePassword']; keyAlias p['keyAlias']; keyPassword p['keyPassword'] }
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

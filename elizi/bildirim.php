@@ -5,7 +5,7 @@
 if (!defined('KASA')) { http_response_code(403); exit; }
 
 $SAAT_DILIMI = 'Europe/Istanbul';
-$SITE_ADRESI = 'https://siz.icu';               // Bildirim servislerine (ozellikle Apple) bildirilen site adresi
+$SITE_ADRESI = 'https://elizi.siz.icu';               // Bildirim servislerine (ozellikle Apple) bildirilen site adresi
 $B_VAPID = $KLASOR . '/vapid.php';            // Sunucunun push anahtarlari (ilk kullanimda otomatik uretilir)
 $B_ABONE = $KLASOR . '/abonelikler.php';      // Hangi kullanicinin hangi cihazlari bildirim aliyor
 $B_AYAR  = $KLASOR . '/bildirim-ayar.php';    // Hatirlatma ayarlari (yonetici panelinden degisir)

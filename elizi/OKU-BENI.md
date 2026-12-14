@@ -79,3 +79,10 @@ Paneliniz yalnızca adres çağırabiliyorsa (ya da cron-job.org gibi ücretsiz 
 - Windows'taki PHP'nin bildirim anahtarı üretebilmesi için gereken küçük ayar dosyası (`data/openssl.cnf`) uygulama tarafından kendiliğinden oluşturulur.
 - Yükledikten sonra site hata verirse `web.config` dosyasını silip haber verin. `data/web.config` sitenin çalışmasını etkilemez.
 - Zamanlayıcı için Plesk → **Zamanlanmış Görevler** → "URL getir" (Fetch a URL) seçip Bildirimler sekmesindeki gizli adresi saatte bir çalışacak şekilde girin.
+
+## Android uygulaması (APK)
+- `OrtakKasa.apk`, siteyi (https://elizi.siz.icu) Chrome motoruyla tam ekran açan bir uygulamadır. Bildirimler uygulamanın adı ve simgesiyle gelir.
+- Telefonda Chrome yüklü olmalıdır (Android telefonların neredeyse hepsinde vardır). Chrome olmayan telefonlarda uygulama siteyi tarayıcı sekmesinde açar.
+- Uygulamanın siteyle eşleşmesi için `.well-known/assetlinks.json` dosyası sitede durmalıdır. Silinirse uygulama üstte adres çubuğuyla açılır.
+- Uygulamanın imza anahtarını (`ortak-kasa.keystore` ve şifresi) güvenli bir yerde saklayın. Güncelleme yapabilmek için aynı anahtar gerekir; kaybolursa yeni sürüm eskisinin üzerine kurulamaz.
+- Kaynak kodu depodaki `android/` klasöründedir. Derlemek için: `android/keystore.properties` dosyasına anahtar bilgilerini yazıp `gradle assembleRelease`.
