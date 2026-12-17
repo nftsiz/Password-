@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "icu.siz.elizi",
+    "sha256_cert_fingerprints": ["DA:63:53:DE:B8:45:97:42:21:6E:59:85:3C:8B:E6:2F:C6:F9:CE:4A:BB:EE:62:92:52:65:B5:EF:E9:F6:E6:38"]
+  }
+}]
