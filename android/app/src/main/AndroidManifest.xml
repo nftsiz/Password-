@@ -8,6 +8,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true"
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
         android:allowBackup="true"
         android:supportsRtl="true">
 
@@ -35,6 +36,12 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${siteHost}" />
             </intent-filter>
+        </activity>
+
+        <!-- Kutuphane acilista "site verilerini yonet" kisayolunu bu ekrana baglar: tanimli olmazsa uygulama cokuyor -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
+            android:exported="false">
+            <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="${siteUrl}" />
         </activity>
 
         <!-- Sitenin bildirimleri uygulamanin adi ve simgesiyle gosterilsin -->
