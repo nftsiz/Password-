@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El İzi – Her el bir iz bırakır</title>
+<meta name="description" content="El İzi; dayanışma, paylaşım ve birliktelik için bir araya gelen insanların grubudur.">
+<meta name="theme-color" content="#5b2a7a">
+<meta property="og:title" content="El İzi – Her el bir iz bırakır">
+<meta property="og:description" content="Dayanışma, paylaşım ve birliktelik için bir araya gelen insanların grubu.">
+<meta property="og:image" content="img/paylas.png">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{
+  --mor:#5b2a7a;--mor2:#7c3fa3;--mor-a:#f3ecf8;--zemin:#fffdfb;--kart:#fff;--yazi:#241632;--soluk:#6e6280;--cizgi:#ece5f2;
+  --pembe:#ef5486;--turuncu:#f06a25;--sari:#f9ac1b;--yesil:#8dc63f;--mavi:#2190cf;--turkuaz:#3fbfc8;--lacivert:#36526c;
+  --golge:0 1px 2px rgba(36,22,50,.05),0 10px 30px rgba(36,22,50,.08);--r:22px
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--yazi);background:var(--zemin);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.marka b{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:var(--mor)}
+img{max-width:100%;height:auto;display:block}
+[hidden]{display:none!important}
+.kap{width:min(1160px,100% - 40px);margin-inline:auto}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 22px;border-radius:999px;border:0;font:700 .98rem Nunito,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-mor{background:var(--mor);color:#fff;box-shadow:0 6px 18px rgba(91,42,122,.28)}
+.btn-mor:hover{background:var(--mor2)}
+.btn-acik{background:#fff;color:var(--mor);border:1.5px solid var(--cizgi)}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Ust bar */
+.ust{position:sticky;top:0;z-index:20;background:rgba(255,253,251,.86);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent;transition:border-color .2s,box-shadow .2s}
+.ust.golgeli{border-color:var(--cizgi);box-shadow:0 4px 20px rgba(36,22,50,.05)}
+.ust .kap{display:flex;align-items:center;gap:20px;height:70px}
+.marka{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--yazi)}
+.marka img{width:46px;height:46px}
+.marka b{font-size:1.55rem;color:var(--mor);letter-spacing:-.01em}
+.menu{display:flex;gap:4px;margin-left:auto}
+.menu a{padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--yazi);font-weight:600;font-size:.95rem}
+.menu a:hover{background:var(--mor-a);color:var(--mor)}
+.ust .btn{height:42px;padding:0 18px}
+.hamburger{display:none;margin-left:auto;width:42px;height:42px;border-radius:12px;border:1px solid var(--cizgi);background:#fff;cursor:pointer;align-items:center;justify-content:center}
+.hamburger svg{width:22px;height:22px;stroke:var(--yazi);stroke-width:2;stroke-linecap:round}
+
+/* Giris bolumu */
+.hero{position:relative;overflow:hidden;padding:56px 0 80px}
+.hero .kap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.etiket{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:999px;background:var(--mor-a);color:var(--mor);font-weight:700;font-size:.85rem;margin-bottom:18px}
+.etiket i{width:8px;height:8px;border-radius:50%;background:var(--pembe);display:inline-block}
+.hero h1{font-size:clamp(2.5rem,5.6vw,4.3rem);font-weight:800;letter-spacing:-.02em;color:var(--yazi)}
+.hero h1 .r1{color:var(--pembe)}.hero h1 .r2{color:var(--turuncu)}.hero h1 .r3{color:var(--mavi)}
+.hero p.giris-yazi{font-size:1.15rem;color:var(--soluk);max-width:34em;margin:20px 0 30px}
+.hero .dugmeler{display:flex;gap:12px;flex-wrap:wrap}
+.hero-gorsel{position:relative;display:grid;place-items:center}
+.hero-gorsel img{width:min(440px,100%);filter:drop-shadow(0 20px 40px rgba(91,42,122,.18));animation:suzul 7s ease-in-out infinite}
+@keyframes suzul{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(-1.5deg)}}
+.leke{position:absolute;border-radius:50%;filter:blur(50px);opacity:.35;z-index:-1}
+.leke.l1{width:340px;height:340px;background:var(--pembe);top:-60px;right:8%}
+.leke.l2{width:300px;height:300px;background:var(--mavi);bottom:-80px;right:30%}
+.leke.l3{width:260px;height:260px;background:var(--sari);top:30%;left:-80px;opacity:.25}
+.noktalar{display:flex;gap:10px;margin-top:38px;align-items:center;color:var(--soluk);font-size:.9rem;font-weight:600}
+.noktalar span{width:14px;height:14px;border-radius:50%;display:inline-block;margin-right:-4px;border:2px solid var(--zemin)}
+
+/* Bolumler */
+section.blm{padding:88px 0}
+.baslik{text-align:center;max-width:680px;margin:0 auto 48px}
+.baslik small{display:block;font-weight:800;color:var(--pembe);letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;margin-bottom:10px}
+.baslik h2{font-size:clamp(2rem,3.6vw,2.8rem);font-weight:800}
+.baslik p{color:var(--soluk);font-size:1.08rem;margin:14px 0 0}
+
+.hakkinda{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.hakkinda .metin p{color:var(--soluk);font-size:1.06rem;margin:0 0 16px}
+.hakkinda .metin h2{font-size:clamp(2rem,3.4vw,2.6rem);font-weight:800;margin-bottom:18px}
+.hakkinda .metin small{display:block;font-weight:800;color:var(--pembe);letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;margin-bottom:10px}
+.degerler{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.deger{background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--r);padding:24px;box-shadow:var(--golge)}
+.deger:nth-child(2){transform:translateY(24px)}.deger:nth-child(4){transform:translateY(24px)}
+.deger b{display:block;font-family:"Baloo 2";font-size:1.25rem;margin:12px 0 4px}
+.deger p{margin:0;color:var(--soluk);font-size:.95rem}
+.ikon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff}
+.ikon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.faaliyet-blm{background:linear-gradient(180deg,var(--zemin),#f8f3fb)}
+.kartlar{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.kart{position:relative;background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--r);padding:28px;box-shadow:var(--golge);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.kart:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(36,22,50,.05),0 18px 40px rgba(36,22,50,.1)}
+.kart::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--c);opacity:.1}
+.kart h3{font-size:1.3rem;margin:16px 0 6px}
+.kart p{margin:0;color:var(--soluk);font-size:.97rem}
+
+/* Kasa tanitimi */
+.kasa-blm{padding:0 0 88px}
+.kasa-bant{position:relative;overflow:hidden;background:linear-gradient(135deg,#4a2064,var(--mor) 45%,#7c3fa3);color:#fff;border-radius:32px;padding:56px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.kasa-bant::before{content:"";position:absolute;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(239,84,134,.55),transparent 70%);right:-120px;top:-140px}
+.kasa-bant h2{font-size:clamp(1.9rem,3.4vw,2.6rem);font-weight:800}
+.kasa-bant p{color:rgba(255,255,255,.82);font-size:1.06rem;margin:14px 0 22px}
+.kasa-bant ul{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:10px}
+.kasa-bant li{display:flex;gap:10px;align-items:flex-start}
+.kasa-bant li svg{flex:0 0 22px;width:22px;height:22px;fill:none;stroke:#ffd27a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.kasa-bant .btn-acik{border:0}
+.ornek{position:relative;background:#fff;color:var(--yazi);border-radius:22px;padding:20px;box-shadow:0 30px 60px rgba(0,0,0,.25);transform:rotate(2deg)}
+.ornek-ust{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.ornek-ust b{font-family:"Baloo 2";font-size:1.15rem}
+.rozet{font-size:.75rem;font-weight:800;padding:4px 10px;border-radius:999px;background:#e3f4f0;color:#0f7a69}
+.aylar{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.aylar span{height:42px;border-radius:10px;display:grid;place-items:center;font-size:.72rem;font-weight:800}
+.aylar .ok{background:#e3f4f0;color:#0f7a69}.aylar .borc{background:#fce8ed;color:#c0395a}.aylar .bos{background:#f4f1f7;color:#a59ab3}
+.ornek-alt{display:flex;gap:10px;margin-top:14px}
+.ornek-alt div{flex:1;background:#f7f3fa;border-radius:12px;padding:10px 12px}
+.ornek-alt small{display:block;color:var(--soluk);font-size:.72rem;font-weight:700}
+.ornek-alt b{font-family:"Baloo 2";font-size:1.15rem}
+.bildirim-ornek{position:absolute;left:-26px;bottom:-22px;background:#fff;border-radius:16px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 14px 30px rgba(0,0,0,.2);transform:rotate(-3deg);max-width:260px}
+.bildirim-ornek img{width:34px;height:34px}
+.bildirim-ornek b{display:block;font-size:.82rem}.bildirim-ornek small{color:var(--soluk);font-size:.75rem;line-height:1.3;display:block}
+
+/* Iletisim */
+.iletisim{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.ilt-kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--r);padding:32px;box-shadow:var(--golge)}
+.ilt-kart h3{font-size:1.5rem;margin-bottom:8px}
+.ilt-kart p{color:var(--soluk);margin:0 0 20px}
+.ilt-satir{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--cizgi);text-decoration:none;color:var(--yazi);font-weight:600}
+.ilt-satir:first-of-type{border-top:0}
+.ilt-satir small{display:block;color:var(--soluk);font-weight:600;font-size:.82rem}
+.ilt-satir .ikon{width:42px;height:42px;border-radius:12px;flex:0 0 42px}
+.katil{background:linear-gradient(160deg,#fff4ec,#fdeef4);border-color:#f6dfe8}
+
+/* Alt bilgi */
+footer{padding:40px 0 calc(40px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--cizgi);margin-top:40px}
+footer .kap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;color:var(--soluk);font-size:.92rem}
+footer .marka img{width:38px;height:38px}footer .marka b{font-size:1.25rem}
+.renk-cubuk{height:6px;background:linear-gradient(90deg,var(--sari),var(--pembe),var(--turuncu),var(--yesil),var(--turkuaz),var(--mavi),var(--lacivert))}
+
+/* Giris penceresi */
+dialog{border:0;padding:0;border-radius:26px;width:min(400px,calc(100% - 28px));box-shadow:0 30px 80px rgba(36,22,50,.35);color:var(--yazi)}
+dialog::backdrop{background:rgba(36,22,50,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.pencere{padding:30px 28px 26px;text-align:center;position:relative}
+.pencere img{width:96px;height:96px;margin:0 auto 6px}
+.pencere h2{font-size:1.7rem;font-weight:800}
+.pencere p{color:var(--soluk);margin:6px 0 20px;font-size:.95rem}
+.pencere form{display:grid;gap:10px}
+.pencere input{height:48px;border-radius:14px;border:1.5px solid var(--cizgi);padding:0 16px;font:600 1rem Nunito,system-ui,sans-serif;color:var(--yazi);background:#fbf9fd;outline:none;transition:border-color .15s,box-shadow .15s}
+.pencere input:focus{border-color:var(--mor2);box-shadow:0 0 0 4px rgba(124,63,163,.15);background:#fff}
+.pencere .btn{justify-content:center;height:50px;width:100%;margin-top:4px}
+.pencere .btn[disabled]{opacity:.6;cursor:wait}
+.mesaj{min-height:1.3em;color:#c0395a;font-size:.9rem;font-weight:700}
+.kapat{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:0;background:#f4f0f8;cursor:pointer;font-size:1.2rem;line-height:1;color:var(--soluk)}
+.kapat:hover{background:#ebe3f2}
+.alt-not{font-size:.82rem;color:var(--soluk);margin-top:14px}
+
+/* Gorunur olunca beliren ogeler */
+.belir{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.belir.gorundu{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.belir{opacity:1;transform:none;transition:none}.hero-gorsel img{animation:none}html{scroll-behavior:auto}}
+
+/* Mobil */
+@media (max-width:900px){
+  .hero{padding:28px 0 56px}
+  .hero .kap,.hakkinda,.kasa-bant,.iletisim{grid-template-columns:1fr}
+  .hero-gorsel{order:-1}.hero-gorsel img{width:min(320px,80%)}
+  .hero .metin{text-align:center}.hero p.giris-yazi{margin-inline:auto}.hero .dugmeler,.noktalar{justify-content:center}
+  .kartlar{grid-template-columns:1fr 1fr}
+  .kasa-bant{padding:36px 24px;border-radius:26px}
+  .ornek{transform:none;margin:0 6px 26px}
+  .bildirim-ornek{position:relative;left:auto;bottom:auto;transform:none;margin-top:12px;max-width:none;box-shadow:0 6px 18px rgba(0,0,0,.12);border:1px solid var(--cizgi)}
+  section.blm{padding:64px 0}
+}
+@media (max-width:760px){
+  .menu{display:none;position:absolute;top:70px;left:0;right:0;flex-direction:column;background:#fff;border-bottom:1px solid var(--cizgi);padding:10px 20px 16px;box-shadow:0 20px 30px rgba(36,22,50,.08)}
+  .menu.acik{display:flex}
+  .menu a{padding:12px 14px}
+  .hamburger{display:inline-flex}
+  .ust .btn{height:40px;padding:0 14px;font-size:.9rem}
+  .ust .btn .uzun{display:none}
+}
+@media (max-width:560px){
+  .kartlar,.degerler{grid-template-columns:1fr}
+  .deger:nth-child(2),.deger:nth-child(4){transform:none}
+  .marka b{font-size:1.35rem}
+  .kap{width:calc(100% - 32px)}
+}
+</style>
+</head>
+<body>
+
+<header class="ust" id="ust">
+  <div class="kap">
+    <a class="marka" href="#" aria-label="El İzi ana sayfa"><img src="img/logo-kucuk.png" alt=""><b>El İzi</b></a>
+    <nav class="menu" id="menu" aria-label="Ana menü">
+      <a href="#hakkimizda">Hakkımızda</a>
+      <a href="#faaliyetler">Neler yapıyoruz</a>
+      <a href="#kasa">Ortak kasa</a>
+      <a href="#iletisim">İletişim</a>
+    </nav>
+    <button class="hamburger" id="hamburger" aria-label="Menüyü aç" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="btn btn-mor" data-giris type="button"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span class="giris-etiket">Üye <span class="uzun">girişi</span></span></button>
+  </div>
+</header>
+
+<main>
+<!-- ===== GIRIS BOLUMU (yazilari buradan degistirebilirsiniz) ===== -->
+<section class="hero">
+  <span class="leke l1"></span><span class="leke l2"></span><span class="leke l3"></span>
+  <div class="kap">
+    <div class="metin">
+      <span class="etiket"><i></i>Dayanışma · Paylaşım · Birliktelik</span>
+      <h1>Her el, <span class="r1">bir</span> <span class="r2">iz</span> <span class="r3">bırakır.</span></h1>
+      <p class="giris-yazi">El İzi; birbirine destek olan, birlikte üreten ve paylaşan insanların oluşturduğu bir dayanışma grubudur. Küçük katkılar bir araya geldiğinde büyük izler bırakır.</p>
+      <div class="dugmeler">
+        <a class="btn btn-mor" href="#hakkimizda">Bizi tanıyın</a>
+        <button class="btn btn-acik" data-giris type="button"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Üye girişi</button>
+      </div>
+      <div class="noktalar"><span style="background:var(--pembe)"></span><span style="background:var(--sari)"></span><span style="background:var(--yesil)"></span><span style="background:var(--turkuaz)"></span><span style="background:var(--mavi)"></span><span style="background:var(--lacivert)"></span>&nbsp;&nbsp;Farklı eller, tek bir iz</div>
+    </div>
+    <div class="hero-gorsel"><img src="img/logo.png" alt="El İzi logosu: daire şeklinde dizilmiş rengârenk eller" width="900" height="895"></div>
+  </div>
+</section>
+
+<!-- ===== HAKKIMIZDA ===== -->
+<section class="blm" id="hakkimizda">
+  <div class="kap hakkinda">
+    <div class="metin belir">
+      <small>Hakkımızda</small>
+      <h2>Birlikte daha güçlüyüz</h2>
+      <p>El İzi, aynı değerleri paylaşan insanların bir araya gelerek kurduğu bir topluluktur. Amacımız; ihtiyaç anında birbirimizin yanında olmak, birlikte güzel işler yapmak ve iyiliği büyütmektir.</p>
+      <p>Her üyemizin katkısı, ister küçük ister büyük olsun, ortak hikâyemizde bir iz bırakır. Kararlarımızı birlikte alır, kaynaklarımızı açık ve şeffaf bir şekilde yönetiriz.</p>
+    </div>
+    <div class="degerler">
+      <div class="deger belir"><div class="ikon" style="background:var(--pembe)"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></div><b>Dayanışma</b><p>Zor günde de iyi günde de birbirimizin yanındayız.</p></div>
+      <div class="deger belir"><div class="ikon" style="background:var(--turkuaz)"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div><b>Şeffaflık</b><p>Gelir ve giderlerimiz her üyemizin görebileceği şekilde kayıtlı.</p></div>
+      <div class="deger belir"><div class="ikon" style="background:var(--sari)"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div><b>Birliktelik</b><p>Kararlarımızı birlikte alır, birlikte uygularız.</p></div>
+      <div class="deger belir"><div class="ikon" style="background:var(--mavi)"><svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></div><b>İyilik</b><p>Küçük adımların büyük farklar yarattığına inanıyoruz.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FAALIYETLER ===== -->
+<section class="blm faaliyet-blm" id="faaliyetler">
+  <div class="kap">
+    <div class="baslik belir"><small>Neler yapıyoruz</small><h2>Birlikte bıraktığımız izler</h2><p>Topluluğumuz bir araya gelerek farklı alanlarda dayanışma ve paylaşım faaliyetleri yürütür.</p></div>
+    <div class="kartlar">
+      <div class="kart belir" style="--c:var(--pembe)"><div class="ikon" style="background:var(--pembe)"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></div><h3>Yardımlaşma</h3><p>İhtiyaç duyan üyelerimize ve çevremize maddi ve manevi destek oluyoruz.</p></div>
+      <div class="kart belir" style="--c:var(--turuncu)"><div class="ikon" style="background:var(--turuncu)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><h3>Buluşmalar</h3><p>Düzenli toplantılar, kutlamalar ve etkinliklerle bir araya geliyoruz.</p></div>
+      <div class="kart belir" style="--c:var(--yesil)"><div class="ikon" style="background:var(--yesil)"><svg viewBox="0 0 24 24"><path d="M12 22c4-4 8-7.6 8-12a8 8 0 1 0-16 0c0 4.4 4 8 8 12z"/><circle cx="12" cy="10" r="3"/></svg></div><h3>Sosyal sorumluluk</h3><p>Çevremiz ve toplum için gönüllü projelerde yer alıyoruz.</p></div>
+      <div class="kart belir" style="--c:var(--turkuaz)"><div class="ikon" style="background:var(--turkuaz)"><svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg></div><h3>Paylaşım</h3><p>Bilgimizi, deneyimimizi ve imkânlarımızı birbirimizle paylaşıyoruz.</p></div>
+      <div class="kart belir" style="--c:var(--mavi)"><div class="ikon" style="background:var(--mavi)"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M16 13h2M2 10h20"/></svg></div><h3>Ortak kasa</h3><p>Aidatlarımızı ve harcamalarımızı açık bir şekilde birlikte yönetiyoruz.</p></div>
+      <div class="kart belir" style="--c:var(--lacivert)"><div class="ikon" style="background:var(--lacivert)"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.4-8.5h.5a8.5 8.5 0 0 1 8 8z"/></svg></div><h3>İletişim ağı</h3><p>Duyurular ve hatırlatmalarla tüm üyelerimiz her zaman haberdar.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ORTAK KASA TANITIMI ===== -->
+<section class="blm kasa-blm" id="kasa">
+  <div class="kap">
+    <div class="kasa-bant belir">
+      <div>
+        <h2>Her kuruş kayıt altında</h2>
+        <p>Üyelerimiz kendi kullanıcı adı ve şifresiyle giriş yaparak El İzi ortak kasasını görebilir.</p>
+        <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Hangi ayın aidatını ödediğinizi tek bakışta görün</li>
+          <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Kasanın tüm gelir ve harcamalarını takip edin</li>
+          <li><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Telefonunuza, tabletinize veya bilgisayarınıza hatırlatma bildirimleri alın</li>
+        </ul>
+        <button class="btn btn-acik" data-giris type="button"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Kasaya giriş yap</button>
+      </div>
+      <div class="ornek" aria-hidden="true">
+        <div class="ornek-ust"><b>Aidatlarım</b><span class="rozet">Güncel</span></div>
+        <div class="aylar"><span class="ok">Oca</span><span class="ok">Şub</span><span class="ok">Mar</span><span class="ok">Nis</span><span class="ok">May</span><span class="ok">Haz</span><span class="ok">Tem</span><span class="ok">Ağu</span><span class="ok">Eyl</span><span class="borc">Eki</span><span class="bos">Kas</span><span class="bos">Ara</span></div>
+        <div class="ornek-alt"><div><small>Ödediğim</small><b>9 ay</b></div><div><small>Kalan</small><b>1 ay</b></div></div>
+        <div class="bildirim-ornek"><img src="img/logo-kucuk.png" alt=""><div><b>Aidat hatırlatması</b><small>Ekim ayı aidatınız henüz görünmüyor.</small></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ILETISIM (bilgileri kendinize gore degistirin) ===== -->
+<section class="blm" id="iletisim" style="padding-top:0">
+  <div class="kap">
+    <div class="baslik belir"><small>İletişim</small><h2>Bize ulaşın</h2><p>Sorularınız, önerileriniz ya da aramıza katılmak için bize yazabilirsiniz.</p></div>
+    <div class="iletisim">
+      <div class="ilt-kart belir">
+        <h3>İletişim bilgileri</h3>
+        <p>Size en kısa sürede dönüş yaparız.</p>
+        <a class="ilt-satir" href="mailto:info@elizi.org"><span class="ikon" style="background:var(--pembe)"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg></span><span><small>E-posta</small>info@elizi.org</span></a>
+        <a class="ilt-satir" href="#" id="whatsapp" hidden><span class="ikon" style="background:var(--yesil)"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.4-8.5h.5a8.5 8.5 0 0 1 8 8z"/></svg></span><span><small>WhatsApp</small><span id="whatsappNo"></span></span></a>
+        <a class="ilt-satir" href="https://elizi.org"><span class="ikon" style="background:var(--mavi)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></span><span><small>Web</small>elizi.org</span></a>
+      </div>
+      <div class="ilt-kart katil belir">
+        <h3>Aramıza katılın</h3>
+        <p>El İzi'ne katılmak isterseniz bize ulaşmanız yeterli. Üyeliğiniz onaylandığında size kullanıcı adı ve şifre verilir; bununla ortak kasaya giriş yapabilirsiniz.</p>
+        <a class="btn btn-mor" href="mailto:info@elizi.org?subject=El%20%C4%B0zi%20%C3%BCyelik">Bize yazın</a>
+        <p class="alt-not" style="margin:16px 0 0">Zaten üye misiniz? <a href="#" data-giris>Giriş yapın</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="kap">
+    <a class="marka" href="#"><img src="img/logo-kucuk.png" alt=""><b>El İzi</b></a>
+    <span>© <span id="yil">2026</span> El İzi · Her el bir iz bırakır</span>
+    <a href="#" data-giris>Üye girişi</a>
+  </div>
+</footer>
+<div class="renk-cubuk"></div>
+
+<!-- ===== UYE GIRIS PENCERESI ===== -->
+<dialog id="girisPencere" aria-labelledby="pBaslik">
+  <div class="pencere">
+    <button class="kapat" type="button" id="kapat" aria-label="Kapat">×</button>
+    <img src="img/logo-kucuk.png" alt="">
+    <h2 id="pBaslik">Üye girişi</h2>
+    <p id="pAlt">Ortak kasayı görmek için giriş yapın.</p>
+    <form id="girisForm" autocomplete="on">
+      <input id="gAd" name="username" autocomplete="username" placeholder="Kullanıcı adı" required aria-label="Kullanıcı adı" autocapitalize="none" spellcheck="false">
+      <input id="gSifre" name="password" type="password" autocomplete="current-password" placeholder="Şifre" required aria-label="Şifre">
+      <button class="btn btn-mor" id="gBtn" type="submit">Giriş yap</button>
+      <div class="mesaj" id="gMesaj" role="alert"></div>
+    </form>
+    <div id="girisli" hidden>
+      <a class="btn btn-mor" href="kasa/" style="width:100%;justify-content:center">Kasaya git</a>
+    </div>
+    <p class="alt-not">Şifrenizi unuttuysanız grup yöneticisine başvurun.</p>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  "use strict";
+  // Kasa uygulamasinin klasoru (site kokune gore)
+  var KASA = "kasa/";
+  // WhatsApp numarasi eklemek isterseniz buraya yazin, ornek: "905551112233"
+  var WHATSAPP = "";
+
+  var $ = function(id){return document.getElementById(id)};
+  $("yil").textContent = new Date().getFullYear();
+  if (WHATSAPP) { $("whatsapp").hidden = false; $("whatsapp").href = "https://wa.me/" + WHATSAPP; $("whatsappNo").textContent = "+" + WHATSAPP; }
+
+  // Ust bar golgesi ve mobil menu
+  var ust = $("ust");
+  addEventListener("scroll", function(){ ust.classList.toggle("golgeli", scrollY > 8) }, {passive:true});
+  var menu = $("menu"), ham = $("hamburger");
+  ham.addEventListener("click", function(){ var a = menu.classList.toggle("acik"); ham.setAttribute("aria-expanded", a) });
+  menu.addEventListener("click", function(e){ if (e.target.tagName === "A") { menu.classList.remove("acik"); ham.setAttribute("aria-expanded", false) } });
+
+  // Kaydirdikca beliren bolumler
+  var ogeler = document.querySelectorAll(".belir");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(l){ l.forEach(function(g){ if (g.isIntersecting) { g.target.classList.add("gorundu"); io.unobserve(g.target) } }) }, {threshold:.12, rootMargin:"0px 0px -40px 0px"});
+    ogeler.forEach(function(o){ io.observe(o) });
+  } else ogeler.forEach(function(o){ o.classList.add("gorundu") });
+
+  // ---- Uye girisi: kasa uygulamasinin api.php'sini kullanir ----
+  var CSRF = "", pen = $("girisPencere");
+  function api(a, v){
+    return fetch(KASA + "api.php?a=" + a, {method:"POST", credentials:"same-origin", headers:{"Content-Type":"application/json","X-CSRF":CSRF}, body:JSON.stringify(v || {})})
+      .then(function(r){ return r.json().catch(function(){ return {hata:"Sunucu beklenmeyen bir yanıt verdi."} }).then(function(j){ if (!r.ok) throw new Error(j.hata || "Bir hata oluştu."); return j }) });
+  }
+  function mesaj(t){ $("gMesaj").textContent = t || "" }
+  function ac(e){
+    if (e) e.preventDefault();
+    menu.classList.remove("acik");
+    mesaj(""); $("girisForm").hidden = false; $("girisli").hidden = true;
+    $("pBaslik").textContent = "Üye girişi"; $("pAlt").textContent = "Ortak kasayı görmek için giriş yapın.";
+    if (pen.showModal) pen.showModal(); else { location.href = KASA; return }
+    setTimeout(function(){ $("gAd").focus() }, 50);
+    api("durum").then(function(j){
+      CSRF = j.csrf || "";
+      if (j.giris) {
+        $("girisForm").hidden = true; $("girisli").hidden = false;
+        $("pBaslik").textContent = "Hoş geldiniz" + (j.kullanici ? ", " + j.kullanici : "");
+        $("pAlt").textContent = "Zaten giriş yaptınız.";
+      } else if (j.kurulu === false) {
+        location.href = KASA;   // ilk kurulum kasanin kendi sayfasindan yapilir
+      }
+    }).catch(function(){ mesaj("Kasaya şu an ulaşılamıyor. Biraz sonra tekrar deneyin.") });
+  }
+  document.querySelectorAll("[data-giris]").forEach(function(b){ b.addEventListener("click", ac) });
+  $("kapat").addEventListener("click", function(){ pen.close() });
+  pen.addEventListener("click", function(e){ if (e.target === pen) pen.close() });
+
+  $("girisForm").addEventListener("submit", function(e){
+    e.preventDefault(); mesaj("");
+    var btn = $("gBtn"); btn.disabled = true; btn.textContent = "Giriş yapılıyor…";
+    var ilk = CSRF ? Promise.resolve() : api("durum").then(function(j){ CSRF = j.csrf || "" });
+    ilk.then(function(){ return api("giris", {ad:$("gAd").value.trim(), sifre:$("gSifre").value}) })
+      .then(function(){ btn.textContent = "Kasa açılıyor…"; location.href = KASA })
+      .catch(function(err){ mesaj(err.message); btn.disabled = false; btn.textContent = "Giriş yap"; $("gSifre").select() });
+  });
+
+  // Adres #giris ile acilirsa pencereyi hemen ac (ornek: elizi.org/#giris)
+  if (location.hash === "#giris") ac();
+})();
+</script>
+</body>
+</html>

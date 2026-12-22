@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Ortak Kasa",
-  "short_name": "Ortak Kasa",
+  "name": "El İzi Kasa",
+  "short_name": "El İzi",
   "description": "Aidat, harici gelir ve harcama takibi",
   "start_url": "./",
   "scope": "./",

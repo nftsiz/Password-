@@ -5,7 +5,7 @@ self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim(
 self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { metin: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.baslik || 'Ortak Kasa', {
+  e.waitUntil(self.registration.showNotification(d.baslik || 'El İzi Kasa', {
     body: d.metin || '',
     icon: 'ikon-192.png',
     badge: 'ikon-rozet.png',

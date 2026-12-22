@@ -1,0 +1,32 @@
+EL İZİ WEB SİTESİ – KURULUM (elizi.org)
+========================================
+
+Klasör yapısı (sunucuda elizi.org'un ana klasörü, genelde httpdocs):
+
+  httpdocs/
+    index.html            -> web sitesi (ana sayfa)
+    favicon.png, apple-touch-icon.png
+    img/                  -> logo ve görseller
+    .well-known/          -> Android uygulamasının doğrulama dosyası
+    kasa/                 -> ORTAK KASA uygulaması (elizi.org/kasa)
+      data/               -> KAYITLAR BURADA. Asla silmeyin, üzerine yazmayın.
+
+Ziyaretçiler ana sayfayı görür. "Üye girişi" düğmesiyle giriş yapan üyeler
+kasa uygulamasına geçer. Kasa sadece giriş yapanlara açıktır.
+
+YAZILARI DEĞİŞTİRMEK
+- index.html dosyasındaki metinler (Hakkımızda, Neler yapıyoruz, İletişim) örnek
+  metinlerdir. Kendi metinlerinizi bana gönderin, ben yerleştireyim.
+- E-posta adresi: index.html içinde "info@elizi.org" geçen yerler.
+- WhatsApp: index.html'in sonundaki  var WHATSAPP = "";  satırına numarayı
+  yazın (örnek "905551112233"), satır kendiliğinden görünür.
+
+KAYITLARI ESKİ ADRESTEN TAŞIMAK (elizi.siz.icu -> elizi.org/kasa)
+1. elizi.siz.icu klasöründeki data klasörünün TAMAMINI elizi.org/kasa/data
+   içine kopyalayın (kullanıcılar, kayıtlar, bildirim anahtarı birlikte gelir).
+2. elizi.org/kasa adresine eski şifrenizle girip kayıtları kontrol edin.
+3. Kayıtlar boş görünürse: elizi.siz.icu'ya girin -> ⋮ -> Yedek indir;
+   elizi.org/kasa -> ⋮ -> Yedekten geri yükle.
+
+Zamanlanmış görev (Plesk) kullanıyorsanız adresi elizi.org/kasa/api.php?...
+olarak güncelleyin (kasa yönetici panelindeki "Bildirimler" sekmesinde yazar).

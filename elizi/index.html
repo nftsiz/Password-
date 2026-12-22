@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ortak Kasa – Aidat ve Harcama Takibi</title>
+<title>El İzi Kasa – Aidat ve Harcama Takibi</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="ikon-192.png">
 <meta name="theme-color" content="#5b2a7a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Ortak Kasa">
+<meta name="apple-mobile-web-app-title" content="El İzi Kasa">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#f5f3f8;--card:#fff;--ink:#241632;--mute:#706383;--line:#e8e2ef;--soft:#f1edf6;--plum:#5b2a7a;--plum2:#7c3fa3;--on:#fff;--teal:#0f7a69;--rose:#c0395a;--amber:#a86400;--tealbg:#e3f4f0;--rosebg:#fce8ed;--amberbg:#fff3df;--sh:0 1px 2px rgba(36,22,50,.06),0 4px 16px rgba(36,22,50,.06);--r:14px;--safe-b:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -129,7 +129,8 @@ details>summary{cursor:pointer;color:var(--plum);font-weight:600;font-size:.88re
 /* Giris */
 .giris{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px}
 .giris-kart{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 22px;box-shadow:var(--sh);text-align:center}
-.giris-kart img{width:56px;height:56px;border-radius:16px;margin-bottom:8px}
+.giris-kart img{width:92px;height:92px;margin-bottom:4px}
+.anasayfa{display:inline-block;margin-top:14px;font-size:.85rem;color:var(--mute);text-decoration:none}.anasayfa:hover{text-decoration:underline}
 .giris-kart form{flex-direction:column;align-items:stretch}
 .giris-kart input,.giris-kart button.go{width:100%;height:42px;justify-content:center}
 
@@ -204,14 +205,15 @@ dialog h2{margin-bottom:0}
 <section id="kilit" class="giris" aria-label="Giriş">
   <div class="giris-kart">
     <img src="ikon-192.png" alt="">
-    <h1 id="kilitBaslik">Ortak Kasa</h1><p class="sub" id="kilitAlt">Devam etmek için giriş yapın.</p>
+    <h1 id="kilitBaslik">El İzi Kasa</h1><p class="sub" id="kilitAlt">Devam etmek için giriş yapın.</p>
     <form id="girisForm"><input id="kAd" autocomplete="username" placeholder="Kullanıcı adı" required aria-label="Kullanıcı adı"><input id="kSifre" type="password" autocomplete="current-password" placeholder="Şifre" required aria-label="Şifre"><input id="kSifre2" type="password" autocomplete="new-password" placeholder="Şifreyi tekrar yazın" aria-label="Şifre tekrar" hidden><button class="go" id="kBtn" type="submit">Giriş yap</button><span class="msg" id="kMesaj" role="alert"></span></form>
+    <a class="anasayfa" href="../">← El İzi ana sayfa</a>
   </div>
 </section>
 
 <div id="uygulama" hidden>
   <header class="appbar">
-    <div class="marka"><img src="ikon-192.png" alt=""><div><b>Ortak Kasa</b><span><span id="rolEtiket"></span><span id="kayitDurum"></span></span></div></div>
+    <div class="marka"><img src="ikon-192.png" alt=""><div><b>El İzi Kasa</b><span><span id="rolEtiket"></span><span id="kayitDurum"></span></span></div></div>
     <div class="yiltabs" id="yilTabs" role="tablist" aria-label="Yıllar"></div>
     <details class="menu"><summary class="ikon-btn" aria-label="Menü"><svg class="i"><use href="#i-menu"/></svg></summary>
       <div class="menu-ic">
@@ -569,7 +571,7 @@ dialog h2{margin-bottom:0}
       $("kilit").hidden=true;$("uygulama").hidden=true;$("benim").hidden=false;
       B.uye=j.uye;var ek=j.eksik||{sayi:0};
       $("bBorc").hidden=!ek.sayi;if(ek.sayi)$("bBorc").innerHTML=esc(ek.aylar)+" aidatınız ödenmemiş görünüyor."+(ek.sayi>1?" ("+ek.sayi+" ay)":"")+"<small>Ödeme yaptıysanız yöneticinin işaretlemesi biraz sürebilir.</small>";B.odeme=j.odeme||{};B.oz=j.ozet||{};B.har=j.harcama||[];B.gel=j.gelir||[];
-      $("benimBaslik").textContent=j.uye?j.uye.ad:"Ortak Kasa";
+      $("benimBaslik").textContent=j.uye?j.uye.ad:"El İzi Kasa";
       $("benimAlt").textContent=j.uye?"Aidat ödemeleriniz ve kasa durumu":"Hesabınız henüz bir üyeyle eşleştirilmemiş, aidat bilginiz görünmüyor. Lütfen yöneticiyle iletişime geçin.";
       benimCiz();
     }).catch(function(x){$("kilit").hidden=false;$("benim").hidden=true;bilgi("Veriler alınamadı",x.message)});
@@ -622,7 +624,7 @@ dialog h2{margin-bottom:0}
   var PUSHMETIN={acik:"Bu cihaz bildirim alıyor. Aidatınız ödenmemişse buraya hatırlatma gelir.",
     kapali:"Aidatınız ödenmemişse bu cihaza hatırlatma gönderebiliriz. Bir kez açmanız yeterli; çıkış yapsanız da hatırlatmalar gelmeye devam eder.",
     engelli:"Bildirimler bu tarayıcıda engellenmiş. Tarayıcının site ayarlarından bu siteye bildirim izni verip sayfayı yenileyin.",
-    ios:"iPhone/iPad'de bildirim almak için: Safari'de Paylaş düğmesine dokunun → \"Ana Ekrana Ekle\". Sonra ana ekrandaki Ortak Kasa simgesinden açıp giriş yapın ve buradan bildirimleri açın (iOS 16.4 veya üzeri gerekir).",
+    ios:"iPhone/iPad'de bildirim almak için: Safari'de Paylaş düğmesine dokunun → \"Ana Ekrana Ekle\". Sonra ana ekrandaki El İzi simgesinden açıp giriş yapın ve buradan bildirimleri açın (iOS 16.4 veya üzeri gerekir).",
     yok:"Bu tarayıcı bildirimleri desteklemiyor. Chrome, Edge, Firefox ya da Safari'nin güncel sürümünü deneyin."};
   function pushCiz(){pushDurum().then(function(d){[["bBilMetin","bBilBtn"],["aBilMetin","aBilBtn"]].forEach(function(p){var b=$(p[1]);
     $(p[0]).textContent=PUSHMETIN[d];b.hidden=!(d=="acik"||d=="kapali");b.className=d=="acik"?"ghost":"go";b.textContent=d=="acik"?"Bu cihazda kapat":"Bu cihazda bildirimleri aç";b.dataset.d=d});
@@ -637,7 +639,7 @@ dialog h2{margin-bottom:0}
     (b.dataset.d=="acik"?pushKapat():pushAc()).then(function(){b.disabled=false;pushCiz();if(id=="aBilBtn")bildirimYukle()})
     .catch(function(x){b.disabled=false;$(BILMETIN[id]).textContent=x.message||"Bildirim açılamadı."})})});
   // Cikis bildirimleri durdurmaz: uye "Bu cihazda kapat" diyene ya da ayni cihazda baska hesapla girilene kadar hatirlatmalar gelir.
-  function cikisYap(){api("cikis").catch(function(){}).then(function(){location.reload()})}
+  function cikisYap(){api("cikis").catch(function(){}).then(function(){location.href="../"})}
 
   // Yonetici: Bildirimler sekmesi
   function saatYaz(t){return t?new Date(t*1000).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}):"–"}
