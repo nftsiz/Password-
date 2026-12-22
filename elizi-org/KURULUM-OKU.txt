@@ -27,7 +27,12 @@ SİTEYİ DÜZENLEMEK
 - Duyurular: başlık, metin, fotoğraf; "Önemli" olanlar en üstte durur.
 - Etkinlikler: tarihi gelmemişler "Yaklaşan", geçmişler fotoğraflarıyla "Geçmiş etkinlikler"
   bölümünde görünür. Bir etkinliğe istediğiniz kadar fotoğraf ekleyebilirsiniz.
-- Sayfa yazıları: giriş yazısı, Hakkımızda, Neler yapıyoruz maddeleri.
+- Topluluk: kişileri tanıtın (fotoğraf, ne yaptığı, Instagram hesabı, uğraşları,
+  el emeklerinden fotoğraflar). Fotoğrafı olmayan kişide adının baş harfleri görünür.
+- Etkinliklere açık adres yazarsanız sitede harita, "Yol tarifi" ve "Takvime ekle" çıkar;
+  etkinlikte yer alan kişileri seçerseniz profillerinde de görünür.
+- Sayfa yazıları: büyük başlık (*kelime* eğik yazılır), kapak fotoğrafları, Biz kimiz,
+  uğraşlarımız maddeleri.
 - İletişim: e-posta, telefon, WhatsApp, Instagram, adres.
 - Telefon fotoğrafları yüklenirken otomatik küçültülür; büyük olmaları sorun değildir.
 

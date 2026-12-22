@@ -32,31 +32,33 @@ function varsayilan(): array {
     return [
         'rev' => 0,
         'genel' => [
-            'etiket' => 'El emeği · Göz nuru · Dayanışma',
-            'slogan' => 'Her el, bir iz bırakır.',
-            'altyazi' => 'El İzi; el emeğini, üretmeyi ve paylaşmayı seven kadınların bir araya geldiği bir dayanışma topluluğudur. Örgüden nakışa, takıdan dikişe; ellerimizle ürettiğimiz her şeyde sevgimiz var.',
-            'heroGorsel' => '',
+            'etiket' => 'Kadın el emeği topluluğu',
+            'slogan' => 'El emeğiyle *örülen* bir topluluk.',
+            'altyazi' => 'El İzi; ören, işleyen, diken, tasarlayan ve en çok da paylaşan kadınların buluşma noktası. Birlikte üretiyor, birbirimize öğretiyor, emeğimizi sevenleriyle buluşturuyoruz.',
+            'manifesto' => 'Her birimizin elinden çıkan küçük bir iz, birlikte büyük bir hikâyeye dönüşüyor.',
+            'kapaklar' => [],
         ],
         'hakkimizda' => [
-            'baslik' => 'Ellerimizle, gönlümüzle',
-            'metin' => "El İzi, el emeğine gönül vermiş kadınların bir araya gelerek kurduğu bir topluluktur. Birlikte üretiyor, birbirimize öğretiyor ve emeğimizi paylaşıyoruz.\n\nAtölyelerimizde deneyimli ellerden yeni başlayanlara bilgi aktarılır; kermes ve sergilerimizde ürettiklerimizi sevenleriyle buluştururuz. Her ilmekte, her dikişte bir iz bırakıyoruz.",
+            'baslik' => 'Biz kimiz?',
+            'metin' => "El İzi, el emeğine gönül vermiş kadınların kurduğu bir topluluktur. Kimimiz yıllardır örüyor, kimimiz ilk ilmeğini burada attı.\n\nAtölyelerde birbirimize öğretiyor, kermes ve sergilerde ürettiklerimizi paylaşıyor, ihtiyaç anında birbirimizin yanında oluyoruz.",
             'gorsel' => '',
             'alinti' => 'El emeği, göz nuru.',
         ],
         'faaliyetler' => [
-            ['ikon' => 'yumak',  'baslik' => 'Örgü ve dantel', 'metin' => 'Şiş, tığ ve dantel çalışmalarıyla birbirinden güzel ürünler ortaya çıkarıyoruz.'],
-            ['ikon' => 'igne',   'baslik' => 'Nakış ve işleme', 'metin' => 'Geleneksel motifleri yaşatıyor, kumaşlara renk ve hayat veriyoruz.'],
-            ['ikon' => 'taki',   'baslik' => 'Takı tasarımı', 'metin' => 'Boncuk, taş ve tellerle kendine has takılar tasarlıyoruz.'],
-            ['ikon' => 'canta',  'baslik' => 'Kermes ve sergiler', 'metin' => 'Ürettiklerimizi kermes ve sergilerde sevenleriyle buluşturuyoruz.'],
-            ['ikon' => 'makas',  'baslik' => 'Atölyeler', 'metin' => 'Birbirimize öğretiyor, birlikte yeni teknikler deniyoruz.'],
-            ['ikon' => 'kalp',   'baslik' => 'Dayanışma', 'metin' => 'Emeğimizi paylaşıyor, ihtiyaç anında birbirimizin yanında oluyoruz.'],
+            ['ikon' => 'yumak',  'baslik' => 'Örgü ve dantel', 'metin' => 'Şiş, tığ ve dantelle her mevsime yakışan işler.'],
+            ['ikon' => 'igne',   'baslik' => 'Nakış ve işleme', 'metin' => 'Geleneksel motifleri bugüne taşıyoruz.'],
+            ['ikon' => 'taki',   'baslik' => 'Takı tasarımı', 'metin' => 'Boncuk, taş ve telden kendine has tasarımlar.'],
+            ['ikon' => 'makas',  'baslik' => 'Atölyeler', 'metin' => 'Bilen öğretir, merak eden öğrenir.'],
+            ['ikon' => 'canta',  'baslik' => 'Kermes ve sergiler', 'metin' => 'Emeğimizi sevenleriyle buluşturuyoruz.'],
+            ['ikon' => 'kalp',   'baslik' => 'Dayanışma', 'metin' => 'Zor günde de iyi günde de yan yanayız.'],
         ],
         'iletisim' => [
             'eposta' => 'info@elizi.org', 'telefon' => '', 'whatsapp' => '', 'instagram' => '', 'adres' => '',
-            'katilMetin' => "El İzi'ne katılmak, atölyelerimize gelmek ya da el emeği ürünlerimizi görmek isterseniz bize ulaşmanız yeterli.",
+            'katilMetin' => "Örmeyi, işlemeyi, üretmeyi seviyorsanız ya da öğrenmek istiyorsanız aramıza bekleriz.",
         ],
         'duyurular' => [],
         'etkinlikler' => [],
+        'kisiler' => [],
     ];
 }
 
@@ -65,9 +67,9 @@ $a = $_GET['a'] ?? '';
 // ---- Herkese acik: icerik ----
 if ($a === 'icerik') {
     header('Cache-Control: no-cache');
-    $d = oku($ICERIK) ?: varsayilan();
-    // gizlenen duyuru/etkinlikler ve ic bilgiler ziyaretcilere gonderilmez
-    foreach (['duyurular', 'etkinlikler'] as $k) $d[$k] = array_values(array_filter($d[$k] ?? [], function ($x) { return empty($x['gizli']); }));
+    $d = uyarla(oku($ICERIK) ?: varsayilan());
+    // gizlenen duyuru/etkinlik/kisiler ve ic bilgiler ziyaretcilere gonderilmez
+    foreach (['duyurular', 'etkinlikler', 'kisiler'] as $k) $d[$k] = array_values(array_filter($d[$k] ?? [], function ($x) { return empty($x['gizli']); }));
     unset($d['guncelleyen'], $d['guncelleme']);
     cevap(200, $d);
 }
@@ -107,24 +109,30 @@ function resimAdi($v): string { $v = (string)$v; return preg_match('/^[a-f0-9]{2
 function tarih($v): string { $v = (string)$v; return preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : ''; }
 function kimlik($v): string { $v = (string)$v; return preg_match('/^[a-z0-9]{6,16}$/', $v) ? $v : substr(bin2hex(random_bytes(6)), 0, 10); }
 $IKONLAR = ['yumak', 'igne', 'taki', 'canta', 'makas', 'kalp', 'cicek', 'firca', 'yildiz', 'ev'];
+function resimler($l, int $max): array {
+    $o = [];
+    foreach (array_slice((array)$l, 0, $max * 2) as $f) { $f = resimAdi($f); if ($f !== '' && !in_array($f, $o, true)) $o[] = $f; }
+    return array_slice($o, 0, $max);
+}
+function instagram($v): string { return substr(ltrim(preg_replace('/[^A-Za-z0-9._]/', '', preg_replace('~^.*instagram\.com/~i', '', trim((string)$v))) ?? '', '.'), 0, 30); }
 
 function temizle(array $g): array {
     global $IKONLAR;
     $v = varsayilan();
     $G = $g['genel'] ?? []; $H = $g['hakkimizda'] ?? []; $I = $g['iletisim'] ?? [];
     $d = [
-        'genel' => ['etiket' => yazi($G['etiket'] ?? '', 80), 'slogan' => yazi($G['slogan'] ?? '', 80) ?: $v['genel']['slogan'],
-                    'altyazi' => yazi($G['altyazi'] ?? '', 500), 'heroGorsel' => resimAdi($G['heroGorsel'] ?? '')],
+        'genel' => ['etiket' => yazi($G['etiket'] ?? '', 80), 'slogan' => yazi($G['slogan'] ?? '', 90) ?: $v['genel']['slogan'],
+                    'altyazi' => yazi($G['altyazi'] ?? '', 500), 'manifesto' => yazi($G['manifesto'] ?? '', 300),
+                    'kapaklar' => resimler($G['kapaklar'] ?? [], 6)],
         'hakkimizda' => ['baslik' => yazi($H['baslik'] ?? '', 80), 'metin' => yazi($H['metin'] ?? '', 3000),
                          'gorsel' => resimAdi($H['gorsel'] ?? ''), 'alinti' => yazi($H['alinti'] ?? '', 120)],
         'faaliyetler' => [],
         'iletisim' => ['eposta' => filter_var(trim((string)($I['eposta'] ?? '')), FILTER_VALIDATE_EMAIL) ?: '',
-                       'telefon' => yazi($I['telefon'] ?? '', 30), 'whatsapp' => preg_replace('/\D/', '', (string)($I['whatsapp'] ?? '')) ?? '',
-                       'instagram' => ltrim(preg_replace('/[^A-Za-z0-9._@]/', '', (string)($I['instagram'] ?? '')) ?? '', '@'),
+                       'telefon' => yazi($I['telefon'] ?? '', 30), 'whatsapp' => substr(preg_replace('/\D/', '', (string)($I['whatsapp'] ?? '')) ?? '', 0, 15),
+                       'instagram' => instagram($I['instagram'] ?? ''),
                        'adres' => yazi($I['adres'] ?? '', 300), 'katilMetin' => yazi($I['katilMetin'] ?? '', 600)],
-        'duyurular' => [], 'etkinlikler' => [],
+        'duyurular' => [], 'etkinlikler' => [], 'kisiler' => [],
     ];
-    $d['iletisim']['whatsapp'] = substr($d['iletisim']['whatsapp'], 0, 15);
     foreach (array_slice((array)($g['faaliyetler'] ?? []), 0, 12) as $f) {
         if (!is_array($f) || yazi($f['baslik'] ?? '', 60) === '') continue;
         $d['faaliyetler'][] = ['ikon' => in_array($f['ikon'] ?? '', $IKONLAR, true) ? $f['ikon'] : 'kalp', 'baslik' => yazi($f['baslik'], 60), 'metin' => yazi($f['metin'] ?? '', 300)];
@@ -134,26 +142,47 @@ function temizle(array $g): array {
         $d['duyurular'][] = ['id' => kimlik($x['id'] ?? ''), 'baslik' => yazi($x['baslik'], 120), 'metin' => yazi($x['metin'] ?? '', 4000),
             'tarih' => tarih($x['tarih'] ?? '') ?: date('Y-m-d'), 'gorsel' => resimAdi($x['gorsel'] ?? ''), 'sabit' => !empty($x['sabit']), 'gizli' => !empty($x['gizli'])];
     }
+    $kimlikler = [];
+    foreach (array_slice((array)($g['kisiler'] ?? []), 0, 300) as $x) {
+        if (!is_array($x) || yazi($x['ad'] ?? '', 80) === '') continue;
+        $et = [];
+        foreach (array_slice((array)($x['etiketler'] ?? []), 0, 8) as $t) { $t = yazi($t, 24); if ($t !== '' && !in_array($t, $et, true)) $et[] = $t; }
+        $id = kimlik($x['id'] ?? ''); $kimlikler[$id] = true;
+        $d['kisiler'][] = ['id' => $id, 'ad' => yazi($x['ad'], 80), 'unvan' => yazi($x['unvan'] ?? '', 80), 'metin' => yazi($x['metin'] ?? '', 2000),
+            'instagram' => instagram($x['instagram'] ?? ''), 'foto' => resimAdi($x['foto'] ?? ''), 'etiketler' => $et,
+            'fotograflar' => resimler($x['fotograflar'] ?? [], 24), 'gizli' => !empty($x['gizli'])];
+    }
     foreach (array_slice((array)($g['etkinlikler'] ?? []), 0, 300) as $x) {
         if (!is_array($x) || yazi($x['baslik'] ?? '', 120) === '') continue;
-        $foto = [];
-        foreach (array_slice((array)($x['fotograflar'] ?? []), 0, 60) as $f) { $f = resimAdi($f); if ($f !== '' && !in_array($f, $foto, true)) $foto[] = $f; }
+        $ks = array_values(array_filter(array_unique(array_map('strval', (array)($x['kisiler'] ?? []))), function ($k) use ($kimlikler) { return isset($kimlikler[$k]); }));
         $d['etkinlikler'][] = ['id' => kimlik($x['id'] ?? ''), 'baslik' => yazi($x['baslik'], 120), 'tarih' => tarih($x['tarih'] ?? '') ?: date('Y-m-d'),
             'saat' => preg_match('/^\d{2}:\d{2}$/', (string)($x['saat'] ?? '')) ? $x['saat'] : '', 'yer' => yazi($x['yer'] ?? '', 160),
-            'metin' => yazi($x['metin'] ?? '', 6000), 'fotograflar' => $foto, 'gizli' => !empty($x['gizli'])];
+            'adres' => yazi($x['adres'] ?? '', 300), 'metin' => yazi($x['metin'] ?? '', 6000), 'fotograflar' => resimler($x['fotograflar'] ?? [], 80),
+            'kisiler' => array_slice($ks, 0, 100), 'gizli' => !empty($x['gizli'])];
     }
     return $d;
 }
 function kullanilanResimler(array $d): array {
-    $l = [$d['genel']['heroGorsel'], $d['hakkimizda']['gorsel']];
+    $l = array_merge($d['genel']['kapaklar'], [$d['hakkimizda']['gorsel']]);
     foreach ($d['duyurular'] as $x) $l[] = $x['gorsel'];
     foreach ($d['etkinlikler'] as $x) foreach ($x['fotograflar'] as $f) $l[] = $f;
+    foreach ($d['kisiler'] as $x) { $l[] = $x['foto']; foreach ($x['fotograflar'] as $f) $l[] = $f; }
     return array_filter($l);
+}
+// Eski surumle kaydedilmis icerigi yeni yapiya uyarlar
+function uyarla(array $d): array {
+    $v = varsayilan();
+    foreach ($v as $k => $x) if (!isset($d[$k])) $d[$k] = $x;
+    if (!isset($d['genel']['kapaklar'])) $d['genel']['kapaklar'] = !empty($d['genel']['heroGorsel']) ? [$d['genel']['heroGorsel']] : [];
+    if (!isset($d['genel']['manifesto'])) $d['genel']['manifesto'] = $v['genel']['manifesto'];
+    unset($d['genel']['heroGorsel']);
+    foreach ($d['etkinlikler'] as &$e) { $e += ['adres' => '', 'kisiler' => []]; } unset($e);
+    return $d;
 }
 
 switch ($a) {
 case 'tam':   // yonetim paneli icin gizliler dahil tum icerik
-    cevap(200, oku($ICERIK) ?: varsayilan());
+    cevap(200, uyarla(oku($ICERIK) ?: varsayilan()));
 
 case 'kaydet':
     $g = json_decode((string)file_get_contents('php://input'), true);
