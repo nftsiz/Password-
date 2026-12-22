@@ -1,0 +1,46 @@
+EL İZİ WEB SİTESİ – KURULUM (elizi.org)
+========================================
+
+Sunucuda elizi.org'un ana klasörü (genelde httpdocs):
+
+  httpdocs/
+    index.html        -> web sitesi (ana sayfa)
+    yonetim.html      -> SİTE YÖNETİMİ (duyuru, etkinlik, fotoğraf, yazılar)
+    site-api.php      -> sitenin sunucu tarafı
+    site-ortak.js
+    yuklemeler/       -> yüklenen fotoğraflar burada durur (silmeyin)
+    img/, favicon.png, apple-touch-icon.png
+    .well-known/      -> Android uygulamasının doğrulama dosyası
+    kasa/             -> ORTAK KASA (yalnızca üyeler, elizi.org/kasa)
+      data/           -> KAYITLAR BURADA. Asla silmeyin, üzerine yazmayın.
+                         (Sitenin yazıları da burada saklanır: site-icerik.php)
+
+İZİNLER (Plesk > Dosyalar)
+- kasa/data ve yuklemeler klasörlerinin YAZMA izni olmalı.
+  Fotoğraf yüklerken "yazma izni yok" hatası çıkarsa: yuklemeler klasörüne sağ tık >
+  İzinleri değiştir > kullanıcıya (IIS_IUSRS / site kullanıcısı) "Değiştirme / Yazma" izni verin.
+
+SİTEYİ DÜZENLEMEK
+- elizi.org > "Üye girişi" > kasa yönetici hesabınızla girin > "Siteyi düzenle".
+  (Doğrudan adres: elizi.org/yonetim.html)
+- Yalnızca kasadaki "süper kullanıcı" (yönetici) hesapları siteyi düzenleyebilir.
+- Duyurular: başlık, metin, fotoğraf; "Önemli" olanlar en üstte durur.
+- Etkinlikler: tarihi gelmemişler "Yaklaşan", geçmişler fotoğraflarıyla "Geçmiş etkinlikler"
+  bölümünde görünür. Bir etkinliğe istediğiniz kadar fotoğraf ekleyebilirsiniz.
+- Topluluk: kişileri tanıtın (fotoğraf, ne yaptığı, Instagram hesabı, uğraşları,
+  el emeklerinden fotoğraflar). Fotoğrafı olmayan kişide adının baş harfleri görünür.
+- Etkinliklere açık adres yazarsanız sitede harita, "Yol tarifi" ve "Takvime ekle" çıkar;
+  etkinlikte yer alan kişileri seçerseniz profillerinde de görünür.
+- Sayfa yazıları: büyük başlık (*kelime* eğik yazılır), kapak fotoğrafları, Biz kimiz,
+  uğraşlarımız maddeleri.
+- İletişim: e-posta, telefon, WhatsApp, Instagram, adres.
+- Telefon fotoğrafları yüklenirken otomatik küçültülür; büyük olmaları sorun değildir.
+
+YEDEK
+- Site yazıları her gün kasa/data/yedek içine yedeklenir (site-TARİH.php).
+- Fotoğraflar yuklemeler klasöründedir; ara sıra bu klasörü bilgisayarınıza indirmeniz önerilir.
+
+KAYITLARI ESKİ ADRESTEN TAŞIMAK (elizi.siz.icu -> elizi.org/kasa)
+1. elizi.siz.icu'daki data klasörünün TAMAMINI elizi.org/kasa/data içine kopyalayın.
+2. elizi.org/kasa adresine eski şifrenizle girip kayıtları kontrol edin.
+3. Boş görünürse: elizi.siz.icu > ⋮ > Yedek indir; elizi.org/kasa > ⋮ > Yedekten geri yükle.
